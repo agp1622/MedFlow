@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { tError } from '@/i18n'
+import { isValidBirthDate, MIN_BIRTH_DATE, todayISO } from '@/utils/dates'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -558,7 +559,7 @@ function SimpleTable({ headers, rows, empty }: { headers: string[]; rows: React.
 const patientSchema = z.object({
   firstName: z.string().min(1, 'validation.required'),
   lastName: z.string().min(1, 'validation.required'),
-  dateOfBirth: z.string().min(1, 'validation.required'),
+  dateOfBirth: z.string().min(1, 'validation.required').refine(isValidBirthDate, 'patients.form.dobInvalid'),
   gender: z.enum(['Male', 'Female', 'NonBinary', 'PreferNotToSay']),
   bloodType: z.enum(['APos','ANeg','BPos','BNeg','ABPos','ABNeg','OPos','ONeg','Unknown']),
   email: z.string().email('validation.invalidEmail'),
@@ -595,7 +596,7 @@ function NewPatientModal({ onClose }: { onClose: () => void }) {
           <Field label={t('patients.form.lastName')} error={errors.lastName?.message}><input className="input" {...register('lastName')} /></Field>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label={t('patients.form.dateOfBirth')} error={errors.dateOfBirth?.message}><input className="input" type="date" {...register('dateOfBirth')} /></Field>
+          <Field label={t('patients.form.dateOfBirth')} error={errors.dateOfBirth?.message}><input className="input" type="date" min={MIN_BIRTH_DATE} max={todayISO()} {...register('dateOfBirth')} /></Field>
           <Field label={t('patients.form.gender')} error={errors.gender?.message}>
             <select className="input" {...register('gender')}>
               <option value="">{t('common.select')}</option>

@@ -487,6 +487,7 @@ export const en: Optional<typeof es> = {
       noPrevious: 'No previous note to copy for this patient',
     },
     form: {
+      dobInvalid: 'Enter a valid date of birth (not in the future, 1900 or later)',
       firstName: 'First name', lastName: 'Last name', dateOfBirth: 'Date of birth', gender: 'Gender',
       email: 'Email', phone: 'Phone', bloodType: 'Blood type',
       primaryCondition: 'Primary condition', allergies: 'Allergies', insurance: 'Insurance provider',
