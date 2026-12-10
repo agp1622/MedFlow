@@ -10,6 +10,7 @@ import {
 import { Spinner } from '@/components/ui'
 import { displayEnum } from '@/utils/format'
 import type { AllergyDto, ProblemDto, MedicationDto } from '@/types'
+import { todayISO } from '@/utils/dates'
 
 const ICD10 = /^\s*[A-Za-z][0-9][A-Za-z0-9](\.[A-Za-z0-9]{1,4})?\s*$/
 const optional = (max: number) => z.string().max(max, `Max ${max} characters`).optional()
@@ -96,7 +97,7 @@ function ProblemForm({ patientId, item, onDone }: { patientId: number; item?: Pr
           </select>
         </Field>
       </div>
-      <Field label="Onset date (optional)" error={errors.onsetDate?.message}><input className="input" type="date" {...register('onsetDate')} /></Field>
+      <Field label="Onset date (optional)" error={errors.onsetDate?.message}><input className="input" type="date" max={todayISO()} {...register('onsetDate')} /></Field>
       <FormActions pending={save.isPending} onCancel={onDone} />
     </form>
   )

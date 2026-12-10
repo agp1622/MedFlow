@@ -14,6 +14,7 @@ import { fmt, displayEnum } from '@/utils/format'
 import { tError } from '@/i18n'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import type { IntakeAnswers, IntakeStatus } from '@/types'
+import { MIN_BIRTH_DATE, todayISO } from '@/utils/dates'
 
 // ── Public intake form (patients, reached from the emailed link) ─────────────
 const optional = (max: number, field: string) =>
@@ -121,7 +122,7 @@ export function IntakeFormPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label={t('intake.fields.firstName')} error={errors.firstName?.message}><input className="input" {...register('firstName')} /></Field>
             <Field label={t('intake.fields.lastName')} error={errors.lastName?.message}><input className="input" {...register('lastName')} /></Field>
-            <Field label={t('intake.fields.dateOfBirth')} error={errors.dateOfBirth?.message}><input className="input" type="date" {...register('dateOfBirth')} /></Field>
+            <Field label={t('intake.fields.dateOfBirth')} error={errors.dateOfBirth?.message}><input className="input" type="date" min={MIN_BIRTH_DATE} max={todayISO()} {...register('dateOfBirth')} /></Field>
             <Field label={t('intake.fields.gender')} error={errors.gender?.message}>
               <select className="input" defaultValue="" {...register('gender')}>
                 <option value="" disabled>{t('common.select')}</option>

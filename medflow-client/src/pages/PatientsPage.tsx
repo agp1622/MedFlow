@@ -349,7 +349,7 @@ function EditInsuranceModal({ patient, onClose }: { patient: PatientDto; onClose
           <Field label={t('patients.insurance.groupNumber')} error={errors.insuranceGroupNumber?.message}><input className="input" {...register('insuranceGroupNumber')} /></Field>
           <Field label={t('patients.insurance.payerId')} error={errors.insurancePayerId?.message}><input className="input" {...register('insurancePayerId')} /></Field>
           <Field label={t('patients.insurance.subscriberName')} error={errors.insuranceSubscriberName?.message}><input className="input" {...register('insuranceSubscriberName')} /></Field>
-          <Field label={t('patients.insurance.subscriberDob')} error={errors.insuranceSubscriberDateOfBirth?.message}><input className="input" type="date" {...register('insuranceSubscriberDateOfBirth')} /></Field>
+          <Field label={t('patients.insurance.subscriberDob')} error={errors.insuranceSubscriberDateOfBirth?.message}><input className="input" type="date" min={MIN_BIRTH_DATE} max={todayISO()} {...register('insuranceSubscriberDateOfBirth')} /></Field>
           <Field label={t('patients.insurance.relationship')} error={errors.insuranceSubscriberRelationship?.message}>
             <select className="input" {...register('insuranceSubscriberRelationship')}>
               <option value="">{t('common.select')}</option>

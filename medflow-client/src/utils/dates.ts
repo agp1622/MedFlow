@@ -19,3 +19,11 @@ export const nowLocalDateTime = (graceMinutes = 0) => {
 
 /** Appointment times are scheduled for now or later (10 minutes of grace for slow form entry). */
 export const isNotInThePast = (v: string) => !v || v >= nowLocalDateTime(10)
+
+/** yyyy-mm-dd plus n days, for tying one date input's limit to another's value. Empty in, empty out. */
+export const addDaysISO = (iso: string, days: number) => {
+  if (!iso) return ''
+  const [y, m, d] = iso.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d + days))
+  return dt.toISOString().slice(0, 10)
+}

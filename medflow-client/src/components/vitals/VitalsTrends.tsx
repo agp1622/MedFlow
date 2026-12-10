@@ -4,6 +4,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { usePatientVitals } from '@/hooks/queries'
 import { PageSpinner } from '@/components/ui'
 import { fmt } from '@/utils/format'
+import { todayISO } from '@/utils/dates'
 import {
   buildSeries, filterByRange, isValidRange, rangeFromPreset,
   type DateRange, type RangePreset, type VitalKey,
@@ -62,12 +63,12 @@ export function VitalsTrends({ patientId }: { patientId: number }) {
           <div className="flex flex-wrap items-end gap-3">
             <div>
               <label className="label" htmlFor="trends-from">{t('patients.trends.from')}</label>
-              <input id="trends-from" type="date" className="input" value={custom.from ?? ''}
+              <input id="trends-from" type="date" className="input" max={custom.to || todayISO()} value={custom.from ?? ''}
                 onChange={e => setCustom(c => ({ ...c, from: e.target.value || undefined }))} />
             </div>
             <div>
               <label className="label" htmlFor="trends-to">{t('patients.trends.to')}</label>
-              <input id="trends-to" type="date" className="input" value={custom.to ?? ''}
+              <input id="trends-to" type="date" className="input" min={custom.from || undefined} max={todayISO()} value={custom.to ?? ''}
                 onChange={e => setCustom(c => ({ ...c, to: e.target.value || undefined }))} />
             </div>
           </div>

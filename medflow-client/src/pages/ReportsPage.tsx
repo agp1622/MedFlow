@@ -112,11 +112,11 @@ export function ReportsPage() {
           <div className="flex flex-wrap items-end gap-3">
             <div>
               <label className="label" htmlFor="report-from">{t('reports.from')}</label>
-              <input id="report-from" type="date" className="input" value={from} onChange={e => setFrom(e.target.value)} />
+              <input id="report-from" type="date" className="input" max={to || undefined} value={from} onChange={e => setFrom(e.target.value)} />
             </div>
             <div>
               <label className="label" htmlFor="report-to">{t('reports.to')}</label>
-              <input id="report-to" type="date" className="input" value={to} onChange={e => setTo(e.target.value)} />
+              <input id="report-to" type="date" className="input" min={from || undefined} value={to} onChange={e => setTo(e.target.value)} />
             </div>
             <div>
               <label className="label" htmlFor="report-period">{t('reports.period')}</label>
