@@ -76,6 +76,7 @@ npm run dev
 | `Payments:SecretKey` | Stripe secret key (`sk_...`); online payment is disabled while empty. Set via environment (`Payments__SecretKey`) |
 | `Payments:WebhookSecret` | Stripe webhook signing secret (`whsec_...`). Point a Stripe webhook for `checkout.session.completed` at `POST /api/payments/webhook` |
 | `Maintenance:IntervalMinutes` | How often overdue invoices and expiring prescriptions are updated automatically (default 60) |
+| `RateLimiting:AuthLoginPermitLimit` | Login, register and Google sign-in requests per client IP per minute (default 10; 429 beyond that) |
 | `Payments:Currency` | ISO currency for checkout (default `usd`) |
 | `Reminders:LeadTimeHours` | How long before an appointment the reminder email is sent (1-168, default 24) |
 | `Reminders:IntervalMinutes` | How often the reminder job runs (default 15) |

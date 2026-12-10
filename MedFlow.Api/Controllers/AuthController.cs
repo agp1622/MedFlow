@@ -78,6 +78,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [EnableRateLimiting("auth-login")]
     public async Task<ActionResult<AuthResponse>> Register([FromBody] RegisterRequest req)
     {
         var existing = await _userManager.FindByEmailAsync(req.Email);
@@ -113,6 +114,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("auth-login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
         var user = await _userManager.FindByEmailAsync(req.Email);
@@ -140,6 +142,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("google-login")]
+    [EnableRateLimiting("auth-login")]
     public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest req)
     {
         try
