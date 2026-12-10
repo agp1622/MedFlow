@@ -32,3 +32,6 @@ MedFlow.Api/appsettings*.json
 
 # Local secrets for docker-compose
 /.env
+
+# Patient attachment uploads (private; never commit)
+MedFlow.Api/App_Data/

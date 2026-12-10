@@ -205,6 +205,7 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddSingleton<MedFlow.Api.Services.IGoogleIdTokenValidator, MedFlow.Api.Services.GoogleIdTokenValidator>();
 builder.Services.AddScoped<MedFlow.Api.Services.BookingConfirmationService>();
+builder.Services.AddSingleton<MedFlow.Api.Services.IAttachmentStorage, MedFlow.Api.Services.LocalAttachmentStorage>();
 builder.Services.AddHostedService<MedFlow.Api.Services.ReminderBackgroundService>();
 builder.Services.AddHostedService<MedFlow.Api.Services.StatusMaintenanceBackgroundService>();
 
@@ -223,6 +224,17 @@ app.UseSerilogRequestLogging();
 app.UseSwagger();
 app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "MedFlow API v1"));
 app.UseHttpsRedirection();
+// Patient files must only be reachable through the attachment endpoints (permissions and audit log). Anything left
+// under wwwroot/uploads from before they moved is hidden from the static file middleware.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/uploads"))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+    await next();
+});
 app.UseStaticFiles();
 app.UseCors("MedFlowClient");
 app.UseRateLimiter();

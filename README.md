@@ -76,6 +76,7 @@ npm run dev
 | `AllowedHosts` | Host names the API answers to, separated by `;` (default `localhost`). Outside Development a wildcard or placeholder stops the startup; set `AllowedHosts` to the API's public host name |
 | `Payments:SecretKey` | Stripe secret key (`sk_...`); online payment is disabled while empty. Set via environment (`Payments__SecretKey`) |
 | `Payments:WebhookSecret` | Stripe webhook signing secret (`whsec_...`). Point a Stripe webhook for `checkout.session.completed` at `POST /api/payments/webhook` |
+| `Storage:AttachmentsPath` | Folder for patient attachment files (default `App_Data/uploads/attachments` next to the API; never under wwwroot). Files are only served through the authenticated attachment endpoints |
 | `Maintenance:IntervalMinutes` | How often overdue invoices and expiring prescriptions are updated automatically (default 60) |
 | `RateLimiting:AuthLoginPermitLimit` | Login, register and Google sign-in requests per client IP per minute (default 10; 429 beyond that) |
 | `Payments:Currency` | ISO currency for checkout (default `usd`) |
