@@ -588,6 +588,8 @@ export const es = {
     markPaid: 'Marcar como pagada',
     paid: 'Pagada',
     amountPositive: 'Debe ser mayor que 0',
+    amountTooLarge: 'Debe ser como máximo 1.000.000',
+    dueDatePast: 'La fecha de vencimiento no puede estar en el pasado',
     form: {
       service: 'Descripción del servicio',
       servicePlaceholder: 'p. ej. Consulta + análisis',

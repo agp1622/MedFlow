@@ -584,6 +584,8 @@ export const en: Optional<typeof es> = {
       draftNotice: 'Draft only: CMS-1500 item data for review. It is not the official form, not an X12 837 file, and not validated by any payer. CPT/HCPCS, ICD-10, NPI and tax ID are missing.',
     },
     amountPositive: 'Must be > 0',
+    amountTooLarge: 'Must be at most 1,000,000',
+    dueDatePast: 'The due date cannot be in the past',
     form: {
       service: 'Service description',
       servicePlaceholder: 'e.g. Consultation + Labs',
