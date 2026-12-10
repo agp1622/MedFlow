@@ -84,7 +84,7 @@ function TemplateModal({ template, onClose }: { template?: NoteTemplateDto; onCl
         </div>
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button type="submit" className="btn-primary" disabled={save.isPending}>
+          <button type="submit" className="btn-primary" disabled={save.isPending} aria-busy={save.isPending}>
             {save.isPending ? <Spinner className="w-4 h-4" /> : t('common.save')}
           </button>
         </div>

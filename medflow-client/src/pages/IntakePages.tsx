@@ -165,7 +165,7 @@ export function IntakeFormPage() {
         {limited && <p className="text-sm text-red-600">{t('errors.tooManyRequests')}</p>}
         {serverErrors.length > 0 && <ul className="text-sm text-red-600 list-disc pl-5">{serverErrors.map(e => <li key={e}>{e}</li>)}</ul>}
 
-        <button type="submit" className="btn-primary w-full h-10" disabled={submit.isPending}>
+        <button type="submit" className="btn-primary w-full h-10" disabled={submit.isPending} aria-busy={submit.isPending}>
           {submit.isPending ? <Spinner className="w-4 h-4" /> : t('intake.public.submit')}
         </button>
       </form>
@@ -287,8 +287,8 @@ export function IntakeReviewPage() {
             <input className="input" placeholder={t('intake.review.reasonPlaceholder')} maxLength={500}
               value={reason} onChange={e => setReason(e.target.value)} />
             <div className="flex gap-2">
-              <button className="btn-primary" disabled={decide.isPending} onClick={() => decide.mutate({ accept: true })}>{t('intake.review.accept')}</button>
-              <button className="btn-secondary" disabled={decide.isPending} onClick={() => decide.mutate({ accept: false, reason })}>{t('intake.review.reject')}</button>
+              <button className="btn-primary" disabled={decide.isPending} aria-busy={decide.isPending} onClick={() => decide.mutate({ accept: true })}>{t('intake.review.accept')}</button>
+              <button className="btn-secondary" disabled={decide.isPending} aria-busy={decide.isPending} onClick={() => decide.mutate({ accept: false, reason })}>{t('intake.review.reject')}</button>
             </div>
           </div>
         ) : (

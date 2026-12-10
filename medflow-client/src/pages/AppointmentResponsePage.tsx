@@ -49,7 +49,7 @@ export function AppointmentResponsePage() {
                 onClick={() => respond.mutate('Confirm')}>
                 {respond.isPending ? <Spinner className="w-4 h-4" /> : t('response.confirm')}
               </button>
-              <button className="btn-danger flex-1 h-10" disabled={respond.isPending}
+              <button className="btn-danger flex-1 h-10" disabled={respond.isPending} aria-busy={respond.isPending}
                 onClick={() => respond.mutate('Cancel')}>{t('response.cancel')}</button>
             </div>
           ) : (

@@ -80,7 +80,7 @@ export function AvailabilityPage() {
                 onClick={() => append({ dayOfWeek: 'Monday', startTime: '09:00', endTime: '17:00' })}>
                 <Plus size={15} /> {t('availability.addWindow')}
               </button>
-              <button type="submit" className="btn-primary" disabled={save.isPending}>
+              <button type="submit" className="btn-primary" disabled={save.isPending} aria-busy={save.isPending}>
                 {save.isPending ? <Spinner className="w-4 h-4" /> : t('availability.saveWeekly')}
               </button>
             </div>
@@ -96,7 +96,7 @@ export function AvailabilityPage() {
               {blocked.formState.errors.date && <p className="text-red-500 text-xs mt-1">{t(blocked.formState.errors.date.message as ParseKeys)}</p>}
             </div>
             <input className="input w-64" placeholder={t('availability.labelOptional')} maxLength={200} {...blocked.register('label')} />
-            <button type="submit" className="btn-primary" disabled={addBlocked.isPending}>{t('availability.blockDate')}</button>
+            <button type="submit" className="btn-primary" disabled={addBlocked.isPending} aria-busy={addBlocked.isPending}>{t('availability.blockDate')}</button>
           </form>
           {data?.blockedDates.length ? (
             <ul className="divide-y divide-gray-100">
