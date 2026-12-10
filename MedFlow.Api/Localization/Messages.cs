@@ -117,6 +117,7 @@ public static class Messages
         ["Prescription.ExpiryBeforeIssued"] = ("La fecha de vencimiento debe ser posterior a la fecha de emisión.", "The expiry date must be after the issue date."),
         ["Invoice.AmountInvalid"] = ("El importe debe estar entre 0,01 y 1.000.000,00, con un máximo de dos decimales.", "The amount must be between 0.01 and 1,000,000.00 with at most two decimals."),
         ["Invoice.DueDatePast"] = ("La fecha de vencimiento no puede estar en el pasado.", "The due date cannot be in the past."),
+        ["Vitals.OutOfRange"] = ("El valor debe estar entre {0} y {1}.", "The value must be between {0} and {1}."),
         ["Patient.DobInvalid"] = ("La fecha de nacimiento no es válida: no puede ser futura ni anterior a 1900.", "The date of birth is not valid: it cannot be in the future or before 1900."),
         ["Patient.Insurance.Field.Group"] = ("El número de grupo", "Group number"),
         ["Patient.Insurance.Field.PayerId"] = ("El ID del pagador", "Payer ID"),

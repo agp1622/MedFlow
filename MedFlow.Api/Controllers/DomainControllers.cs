@@ -330,6 +330,7 @@ public class VitalSignsController : ControllerBase
     public async Task<ActionResult<VitalSignDto>> Create([FromBody] CreateVitalSignRequest req)
     {
         if (!await this.AuditAsync(_audit, req.PatientId, AuditAction.Change, AuditItemKind.VitalSign, null)) return NotFound();
+        if (ValidateRanges(req) is { } invalid) return invalid;
         var vital = new VitalSign
         {
             PatientId = req.PatientId,
@@ -355,6 +356,29 @@ public class VitalSignsController : ControllerBase
             created.BloodPressure, created.HeartRate, created.Weight,
             created.Height, created.Bmi, created.Temperature,
             created.OxygenSaturation, created.RecordedBy));
+    }
+
+    /// <summary>Plausible human ranges (temperature in °C, height in cm, weight in kg). Each reading is optional.</summary>
+    private BadRequestObjectResult? ValidateRanges(CreateVitalSignRequest r)
+    {
+        var errors = new Dictionary<string, string[]>();
+        void Check(string field, decimal? value, decimal min, decimal max)
+        {
+            if (value is { } v && (v < min || v > max))
+                errors[field] = new[] { this.T("Vitals.OutOfRange", min.ToString("0.##"), max.ToString("0.##")) };
+        }
+        Check("heartRate", r.HeartRate, 20, 300);
+        Check("oxygenSaturation", r.OxygenSaturation, 50, 100);
+        Check("temperature", r.Temperature, 30, 45);
+        Check("height", r.Height, 20, 250);
+        Check("weight", r.Weight, 1, 500);
+        if (errors.Count == 0) return null;
+        return BadRequest(new ValidationProblemDetails(errors)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = this.T("Error.Validation"),
+            Instance = Request.Path
+        });
     }
 }
 
