@@ -16,6 +16,8 @@ export const es = {
     system: 'Sistema',
   },
   common: {
+    clear: 'Quitar',
+    noResults: 'Ningún paciente coincide',
     today: 'Hoy',
     tomorrow: 'Mañana',
     cancel: 'Cancelar',

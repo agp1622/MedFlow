@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import type { ParseKeys } from 'i18next'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
+import { PatientPicker } from '@/components/ui/PatientPicker'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Trash2 } from 'lucide-react'
-import { useWaitlist, usePatients, useAddWaitlistEntry, useRemoveWaitlistEntry } from '@/hooks/queries'
+import { useWaitlist, useAddWaitlistEntry, useRemoveWaitlistEntry } from '@/hooks/queries'
 import { PageHeader } from '@/components/layout/AppLayout'
 import { EmptyState, PageSpinner, Spinner } from '@/components/ui'
 import { fmt } from '@/utils/format'
@@ -17,10 +18,9 @@ type AddForm = z.infer<typeof addSchema>
 export function WaitlistPage() {
   const { t } = useTranslation()
   const { data, isLoading } = useWaitlist({ pageSize: 100 })
-  const { data: patients } = usePatients({ pageSize: 200 })
   const add = useAddWaitlistEntry()
   const remove = useRemoveWaitlistEntry()
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<AddForm>({ resolver: zodResolver(addSchema) })
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<AddForm>({ resolver: zodResolver(addSchema), defaultValues: { patientId: 0 } })
 
   if (isLoading) return <PageSpinner />
 
@@ -36,11 +36,10 @@ export function WaitlistPage() {
             className="flex flex-wrap items-start gap-3">
             <div className="min-w-[220px] flex-1">
               <label className="label" htmlFor="waitlist-patient">{t('waitlist.patient')}</label>
-              <select id="waitlist-patient" className="input" {...register('patientId')}>
-                <option value="">{t('waitlist.selectPatient')}</option>
-                {patients?.items.filter(p => !waitingIds.has(p.id))
-                  .map(p => <option key={p.id} value={p.id}>{p.fullName}</option>)}
-              </select>
+              <Controller control={control} name="patientId" render={({ field }) => (
+                <PatientPicker id="waitlist-patient" value={field.value} onChange={field.onChange}
+                  placeholder={t('waitlist.selectPatient')} excludeIds={waitingIds} />
+              )} />
               {errors.patientId && <p className="text-red-500 text-xs mt-1">{t(errors.patientId.message as ParseKeys)}</p>}
             </div>
             <button type="submit" className="btn-primary mt-6" disabled={add.isPending}>

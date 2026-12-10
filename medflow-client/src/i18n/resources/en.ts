@@ -22,6 +22,8 @@ export const en: Optional<typeof es> = {
     system: 'System',
   },
   common: {
+    clear: 'Clear',
+    noResults: 'No matching patients',
     today: 'Today',
     tomorrow: 'Tomorrow',
     cancel: 'Cancel',
