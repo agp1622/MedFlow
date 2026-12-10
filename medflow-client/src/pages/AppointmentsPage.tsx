@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ParseKeys } from 'i18next'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
+import { PatientPicker } from '@/components/ui/PatientPicker'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
 import {
-  useAppointments, useAppointmentReminders, useCreateAppointment, useUpdateAppointmentStatus, useDeleteAppointment, usePatients, useClinicDoctors
+  useAppointments, useAppointmentReminders, useCreateAppointment, useUpdateAppointmentStatus, useDeleteAppointment, useClinicDoctors
 } from '@/hooks/queries'
 import { PageHeader } from '@/components/layout/AppLayout'
 import { useAuthStore } from '@/store/authStore'
@@ -160,12 +161,11 @@ type ApptForm = z.infer<typeof apptSchema>
 
 function NewAppointmentModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const { register, handleSubmit, formState: { errors } } = useForm<ApptForm>({
+  const { register, control, handleSubmit, formState: { errors } } = useForm<ApptForm>({
     resolver: zodResolver(apptSchema),
-    defaultValues: { durationMinutes: 30, type: 'FollowUp' }
+    defaultValues: { patientId: 0, durationMinutes: 30, type: 'FollowUp' }
   })
   const create = useCreateAppointment()
-  const { data: patients } = usePatients({ pageSize: 200 })
   const { data: doctors } = useClinicDoctors()
 
   const onSubmit = (data: ApptForm) => {
@@ -177,10 +177,9 @@ function NewAppointmentModal({ onClose }: { onClose: () => void }) {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="label">{t('appointments.form.patient')}</label>
-          <select className="input" {...register('patientId')}>
-            <option value="">{t('appointments.form.selectPatient')}</option>
-            {patients?.items.map(p => <option key={p.id} value={p.id}>{p.fullName}</option>)}
-          </select>
+          <Controller control={control} name="patientId" render={({ field }) => (
+            <PatientPicker value={field.value} onChange={field.onChange} placeholder={t('appointments.form.selectPatient')} />
+          )} />
           {errors.patientId && <p className="text-red-500 text-xs mt-1">{t(errors.patientId.message as ParseKeys)}</p>}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

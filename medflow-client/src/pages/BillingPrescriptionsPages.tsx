@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ParseKeys } from 'i18next'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
+import { PatientPicker } from '@/components/ui/PatientPicker'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
 import {
   usePrescriptions, useCreatePrescription, useDeletePrescription,
-  useInvoices, useCreateInvoice, useMarkInvoicePaid, useExportClaimDraft,
-  usePatients
+  useInvoices, useCreateInvoice, useMarkInvoicePaid, useExportClaimDraft
 } from '@/hooks/queries'
 import { PageHeader } from '@/components/layout/AppLayout'
 import { useAuthStore } from '@/store/authStore'
@@ -197,12 +197,11 @@ type RxForm = z.infer<typeof rxSchema>
 
 function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const { register, handleSubmit, formState: { errors } } = useForm<RxForm>({
+  const { register, control, handleSubmit, formState: { errors } } = useForm<RxForm>({
     resolver: zodResolver(rxSchema),
-    defaultValues: { refillsRemaining: 1, issuedDate: todayISO() }
+    defaultValues: { patientId: 0, refillsRemaining: 1, issuedDate: todayISO() }
   })
   const create = useCreatePrescription()
-  const { data: patients } = usePatients({ pageSize: 200 })
 
   const onSubmit = (data: RxForm) => {
     create.mutate(data as unknown as CreatePrescriptionRequest, { onSuccess: onClose })
@@ -213,10 +212,9 @@ function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="label">{t('appointments.form.patient')}</label>
-          <select className="input" {...register('patientId')}>
-            <option value="">{t('appointments.form.selectPatient')}</option>
-            {patients?.items.map(p => <option key={p.id} value={p.id}>{p.fullName}</option>)}
-          </select>
+          <Controller control={control} name="patientId" render={({ field }) => (
+            <PatientPicker value={field.value} onChange={field.onChange} placeholder={t('appointments.form.selectPatient')} />
+          )} />
           {errors.patientId && <p className="text-red-500 text-xs mt-1">{t(errors.patientId.message as ParseKeys)}</p>}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -279,9 +277,8 @@ type InvForm = z.infer<typeof invSchema>
 
 function NewInvoiceModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const { register, handleSubmit, formState: { errors } } = useForm<InvForm>({ resolver: zodResolver(invSchema) })
+  const { register, control, handleSubmit, formState: { errors } } = useForm<InvForm>({ resolver: zodResolver(invSchema), defaultValues: { patientId: 0 } })
   const create = useCreateInvoice()
-  const { data: patients } = usePatients({ pageSize: 200 })
 
   const onSubmit = (data: InvForm) => {
     create.mutate(data as unknown as CreateInvoiceRequest, { onSuccess: onClose })
@@ -292,10 +289,9 @@ function NewInvoiceModal({ onClose }: { onClose: () => void }) {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="label">{t('appointments.form.patient')}</label>
-          <select className="input" {...register('patientId')}>
-            <option value="">{t('appointments.form.selectPatient')}</option>
-            {patients?.items.map(p => <option key={p.id} value={p.id}>{p.fullName}</option>)}
-          </select>
+          <Controller control={control} name="patientId" render={({ field }) => (
+            <PatientPicker value={field.value} onChange={field.onChange} placeholder={t('appointments.form.selectPatient')} />
+          )} />
           {errors.patientId && <p className="text-red-500 text-xs mt-1">{t(errors.patientId.message as ParseKeys)}</p>}
         </div>
         <div>
