@@ -3,6 +3,7 @@ using MedFlow.Infrastructure.Data;
 using MedFlow.Infrastructure.Documents;
 using MedFlow.Infrastructure.Email;
 using MedFlow.Infrastructure.Identity;
+using MedFlow.Infrastructure.Maintenance;
 using MedFlow.Infrastructure.Payments;
 using MedFlow.Infrastructure.Reminders;
 using MedFlow.Infrastructure.Repositories;
@@ -41,6 +42,8 @@ public static class DependencyInjection
 
         services.Configure<ReminderSettings>(config.GetSection(ReminderSettings.SectionName));
         services.AddScoped<IReminderProcessor, ReminderProcessor>();
+        services.Configure<MaintenanceSettings>(config.GetSection(MaintenanceSettings.SectionName));
+        services.AddScoped<IStatusMaintenance, StatusMaintenanceProcessor>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
 
         services.AddScoped<IClinicService, Clinics.ClinicService>();
