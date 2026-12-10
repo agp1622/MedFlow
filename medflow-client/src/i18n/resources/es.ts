@@ -488,6 +488,7 @@ export const es = {
       noPrevious: 'No hay una nota anterior para copiar de este paciente',
     },
     form: {
+      dobInvalid: 'Introduzca una fecha de nacimiento válida (no futura, 1900 o posterior)',
       firstName: 'Nombre', lastName: 'Apellido', dateOfBirth: 'Fecha de nacimiento', gender: 'Género',
       email: 'Correo electrónico', phone: 'Teléfono', bloodType: 'Grupo sanguíneo',
       primaryCondition: 'Afección principal', allergies: 'Alergias', insurance: 'Aseguradora',

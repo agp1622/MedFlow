@@ -52,6 +52,6 @@ public class Patient : BaseEntity, IClinicScoped
         var today = DateOnly.FromDateTime(DateTime.Today);
         var age = today.Year - DateOfBirth.Year;
         if (DateOfBirth > today.AddYears(-age)) age--;
-        return age;
+        return Math.Max(age, 0); // legacy records may hold a future date; never show a negative age
     }
 }

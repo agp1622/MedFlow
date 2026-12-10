@@ -54,7 +54,7 @@ public class PatientsController : ControllerBase
     [HasPermission(Permission.PatientsWrite)]
     public async Task<ActionResult<PatientDto>> Create([FromBody] CreatePatientRequest req)
     {
-        var invalid = ValidateInsurance(req.InsuranceGroupNumber, req.InsurancePayerId, req.InsuranceSubscriberName,
+        var invalid = ValidateDateOfBirth(req.DateOfBirth) ?? ValidateInsurance(req.InsuranceGroupNumber, req.InsurancePayerId, req.InsuranceSubscriberName,
             req.InsuranceSubscriberDateOfBirth, req.InsuranceSubscriberRelationship);
         if (invalid != null) return invalid;
         var scope = this.GetScope();
@@ -99,7 +99,7 @@ public class PatientsController : ControllerBase
     [HasPermission(Permission.PatientsWrite)]
     public async Task<ActionResult<PatientDto>> Update(int id, [FromBody] UpdatePatientRequest req)
     {
-        var invalid = ValidateInsurance(req.InsuranceGroupNumber, req.InsurancePayerId, req.InsuranceSubscriberName,
+        var invalid = ValidateDateOfBirth(req.DateOfBirth) ?? ValidateInsurance(req.InsuranceGroupNumber, req.InsurancePayerId, req.InsuranceSubscriberName,
             req.InsuranceSubscriberDateOfBirth, req.InsuranceSubscriberRelationship);
         if (invalid != null) return invalid;
         var scope = this.GetScope();
@@ -166,6 +166,21 @@ public class PatientsController : ControllerBase
         p.InsuranceSubscriberDateOfBirth, p.InsuranceSubscriberRelationship?.ToString());
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    /// <summary>
+    /// Localized 400 unless the date of birth is between 1900-01-01 and today. One extra day is allowed because the
+    /// server clock is UTC and a clinic east of UTC can already be on tomorrow's date.
+    /// </summary>
+    private BadRequestObjectResult? ValidateDateOfBirth(DateOnly dob)
+    {
+        if (dob >= new DateOnly(1900, 1, 1) && dob <= DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1)) return null;
+        return BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]> { ["dateOfBirth"] = new[] { this.T("Patient.DobInvalid") } })
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = this.T("Error.Validation"),
+            Instance = Request.Path
+        });
+    }
 
     /// <summary>Localized 400 when any new insurance field breaks its limit; null when valid.</summary>
     private BadRequestObjectResult? ValidateInsurance(string? group, string? payerId, string? subscriber,

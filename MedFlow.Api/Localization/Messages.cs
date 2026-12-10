@@ -112,6 +112,7 @@ public static class Messages
         ["Intake.Field.Signature"] = ("La firma", "Signature"),
 
         // Patient insurance
+        ["Patient.DobInvalid"] = ("La fecha de nacimiento no es válida: no puede ser futura ni anterior a 1900.", "The date of birth is not valid: it cannot be in the future or before 1900."),
         ["Patient.Insurance.Field.Group"] = ("El número de grupo", "Group number"),
         ["Patient.Insurance.Field.PayerId"] = ("El ID del pagador", "Payer ID"),
         ["Patient.Insurance.Field.Subscriber"] = ("El nombre del titular", "Subscriber name"),
