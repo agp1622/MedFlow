@@ -223,10 +223,10 @@ export const attachmentsApi = {
     }).then(r => r.data)
   },
 
-  getPreviewUrl: (id: number) => {
-    const token = localStorage.getItem('medflow_token')
-    return `/api/attachments/${id}/preview?access_token=${token}`
-  },
+  // Fetched with the Authorization header and exposed as a blob: URL, so the session
+  // token never appears in a URL, server log, browser history or Referer header.
+  fetchPreviewBlob: (id: number) =>
+    api.get(`/attachments/${id}/preview`, { responseType: 'blob' }).then(r => r.data as Blob),
   getDownloadUrl: (id: number) => `/api/attachments/${id}/download`,
 
   download: async (id: number, fileName: string) => {

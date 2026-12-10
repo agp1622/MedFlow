@@ -688,6 +688,7 @@ export const es = {
     preview: 'Vista previa',
     download: 'Descargar',
     noVideo: 'Su navegador no admite la reproducción de vídeo.',
+    previewFailed: 'No se pudo cargar la vista previa.',
     descriptionLabel: 'Descripción:',
   },
   reports: {

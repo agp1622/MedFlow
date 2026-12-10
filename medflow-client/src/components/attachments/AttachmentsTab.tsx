@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
 import { usePatientAttachments, useUploadAttachment, useDeleteAttachment, useSetAttachmentSharing } from '@/hooks/queries'
@@ -268,12 +268,7 @@ export function AttachmentsTab({ patientId, readOnly = false }: { patientId: num
                 onClick={() => canPreview(file.contentType) ? setPreviewFile(file) : attachmentsApi.download(file.id, file.fileName)}
               >
                 {file.contentType.startsWith('image/') ? (
-                  <img
-                    src={attachmentsApi.getPreviewUrl(file.id)}
-                    alt={file.fileName}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="lazy"
-                  />
+                  <AttachmentThumbnail file={file} />
                 ) : (
                   <div className="flex flex-col items-center gap-2">
                     {getFileIconLarge(file.contentType)}
@@ -357,10 +352,49 @@ export function AttachmentsTab({ patientId, readOnly = false }: { patientId: num
   )
 }
 
+// Loads an attachment with the Authorization header and exposes it as a blob: URL, so the
+// session token is never placed in a URL.
+function useAttachmentBlobUrl(id: number, contentType: string) {
+  const [url, setUrl] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let objectUrl: string | null = null
+    let cancelled = false
+    setUrl(null)
+    setFailed(false)
+    attachmentsApi.fetchPreviewBlob(id)
+      .then(blob => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(new Blob([blob], { type: contentType }))
+        setUrl(objectUrl)
+      })
+      .catch(() => { if (!cancelled) setFailed(true) })
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [id, contentType])
+
+  return { url, failed }
+}
+
+function AttachmentThumbnail({ file }: { file: PatientAttachmentDto }) {
+  const { url } = useAttachmentBlobUrl(file.id, file.contentType)
+  if (!url) return <Spinner />
+  return (
+    <img
+      src={url}
+      alt={file.fileName}
+      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+    />
+  )
+}
+
 // ── Preview Modal ─────────────────────────────────────────────────────────────
 function FilePreviewModal({ file, onClose }: { file: PatientAttachmentDto; onClose: () => void }) {
   const { t } = useTranslation()
-  const previewUrl = attachmentsApi.getPreviewUrl(file.id)
+  const { url: previewUrl, failed: previewFailed } = useAttachmentBlobUrl(file.id, file.contentType)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>
@@ -398,7 +432,10 @@ function FilePreviewModal({ file, onClose }: { file: PatientAttachmentDto; onClo
 
         {/* Preview content */}
         <div className="flex-1 overflow-auto bg-gray-900/5 flex items-center justify-center p-4 min-h-[240px] sm:min-h-[400px]">
-          {file.contentType.startsWith('image/') && (
+          {!previewUrl && !previewFailed && <Spinner />}
+          {previewFailed && <p className="text-sm text-gray-500">{t('attachments.previewFailed')}</p>}
+
+          {previewUrl && file.contentType.startsWith('image/') && (
             <img
               src={previewUrl}
               alt={file.fileName}
@@ -406,7 +443,7 @@ function FilePreviewModal({ file, onClose }: { file: PatientAttachmentDto; onClo
             />
           )}
 
-          {file.contentType.startsWith('video/') && (
+          {previewUrl && file.contentType.startsWith('video/') && (
             <video
               src={previewUrl}
               controls
@@ -417,7 +454,7 @@ function FilePreviewModal({ file, onClose }: { file: PatientAttachmentDto; onClo
             </video>
           )}
 
-          {file.contentType === 'application/pdf' && (
+          {previewUrl && file.contentType === 'application/pdf' && (
             <iframe
               src={previewUrl}
               title={file.fileName}

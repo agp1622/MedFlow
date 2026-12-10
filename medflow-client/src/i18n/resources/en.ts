@@ -683,6 +683,7 @@ export const en: Optional<typeof es> = {
     preview: 'Preview',
     download: 'Download',
     noVideo: 'Your browser does not support video playback.',
+    previewFailed: 'The preview could not be loaded.',
     descriptionLabel: 'Description:',
   },
   reports: {
