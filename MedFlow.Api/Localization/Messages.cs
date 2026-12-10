@@ -113,6 +113,7 @@ public static class Messages
 
         // Patient insurance
         ["Appointment.PastDate"] = ("La cita no puede programarse en el pasado.", "An appointment cannot be scheduled in the past."),
+        ["Appointment.InvalidTransition"] = ("No se puede cambiar una cita de {0} a {1}.", "An appointment cannot change from {0} to {1}."),
         ["Prescription.IssuedInFuture"] = ("La fecha de emisión no puede estar en el futuro.", "The issue date cannot be in the future."),
         ["Prescription.ExpiryBeforeIssued"] = ("La fecha de vencimiento debe ser posterior a la fecha de emisión.", "The expiry date must be after the issue date."),
         ["Invoice.AmountInvalid"] = ("El importe debe estar entre 0,01 y 1.000.000,00, con un máximo de dos decimales.", "The amount must be between 0.01 and 1,000,000.00 with at most two decimals."),

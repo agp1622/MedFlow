@@ -112,6 +112,7 @@ public class AppointmentsController : ControllerBase
 
         // Only moving an appointment to a past time is refused; notes and status of a past visit stay editable
         if (req.ScheduledAt != appt.ScheduledAt && IsInThePast(req.ScheduledAt)) return PastDateResult();
+        if (!CanTransition(appt.Status, req.Status)) return InvalidTransitionResult(appt.Status, req.Status);
 
         var before = AuditDiff.Snapshot(appt);
         var freedAt = FreedSlot(appt);
@@ -137,6 +138,7 @@ public class AppointmentsController : ControllerBase
     {
         var appt = await _appointments.GetInClinicAsync(id, this.GetScope().ClinicId);
         if (appt == null) return NotFound();
+        if (!CanTransition(appt.Status, status)) return InvalidTransitionResult(appt.Status, status);
         var before = AuditDiff.Snapshot(appt);
         var freedAt = FreedSlot(appt);
         appt.Status = status;
@@ -170,6 +172,28 @@ public class AppointmentsController : ControllerBase
 
     private BadRequestObjectResult PastDateResult() =>
         BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]> { ["scheduledAt"] = new[] { this.T("Appointment.PastDate") } })
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = this.T("Error.Validation"),
+            Instance = Request.Path
+        });
+
+    /// <summary>
+    /// Pending and Confirmed visits can move forward (confirm, complete, cancel, no-show). Completed and NoShow can be
+    /// swapped to correct a mistaken click; a Cancelled visit is final (book a new one instead). Same status is a no-op.
+    /// </summary>
+    public static bool CanTransition(AppointmentStatus from, AppointmentStatus to) => from == to || (from, to) switch
+    {
+        (AppointmentStatus.Pending, _) => true,
+        (AppointmentStatus.Confirmed, AppointmentStatus.Pending) => false,
+        (AppointmentStatus.Confirmed, _) => true,
+        (AppointmentStatus.Completed, AppointmentStatus.NoShow) => true,
+        (AppointmentStatus.NoShow, AppointmentStatus.Completed) => true,
+        _ => false
+    };
+
+    private BadRequestObjectResult InvalidTransitionResult(AppointmentStatus from, AppointmentStatus to) =>
+        BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]> { ["status"] = new[] { this.T("Appointment.InvalidTransition", from.ToString(), to.ToString()) } })
         {
             Status = StatusCodes.Status400BadRequest,
             Title = this.T("Error.Validation"),

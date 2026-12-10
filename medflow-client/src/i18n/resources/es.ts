@@ -503,6 +503,8 @@ export const es = {
     total_many: '{{count}} en total',
     total_other: '{{count}} en total',
     new: 'Nueva cita',
+    markCompleted: 'Marcar como completada',
+    markNoShow: 'Marcar como no asistió',
     cols: {
       patient: 'Paciente', date: 'Fecha', time: 'Hora', type: 'Tipo', duration: 'Duración',
       reason: 'Motivo', status: 'Estado', actions: 'Acciones',
