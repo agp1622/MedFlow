@@ -42,8 +42,6 @@ public class TestApiFactory : WebApplicationFactory<Program>
 {
     public const string Password = "Passw0rdTest";
     private readonly string _dbName = Guid.NewGuid().ToString();
-    private string? _uploadsRoot;
-    private HashSet<string> _preexistingUploads = new();
     public FakeEmailSender Email { get; } = new();
     public FakePaymentGateway Payments { get; } = new();
     public const string WebhookSecret = "whsec_test_secret";
@@ -53,6 +51,8 @@ public class TestApiFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<IReminderProcessor>().ProcessDueAsync();
     }
+
+    public static readonly string UploadsRoot = Path.Combine(Path.GetTempPath(), $"medflow-test-attachments-{Environment.ProcessId}");
 
     static TestApiFactory()
     {
@@ -69,17 +69,15 @@ public class TestApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("RateLimiting__WaitlistOfferPermitLimit", "1000");
         Environment.SetEnvironmentVariable("RateLimiting__TwoFactorPermitLimit", "1000");
         Environment.SetEnvironmentVariable("RateLimiting__AuthLoginPermitLimit", "1000");
+        // Test uploads go to a temp folder that is removed when the test run ends
+        Environment.SetEnvironmentVariable("Storage__AttachmentsPath", UploadsRoot);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { if (Directory.Exists(UploadsRoot)) Directory.Delete(UploadsRoot, true); } catch { /* best effort */ } };
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing"); // skips the Development-only migrate/seed block
 
-        // Uploads land under the API project's wwwroot; remember what is there so Dispose removes only test files
-        _uploadsRoot = Path.Combine(builder.GetSetting(WebHostDefaults.ContentRootKey)!, "wwwroot", "uploads", "attachments");
-        _preexistingUploads = Directory.Exists(_uploadsRoot)
-            ? Directory.GetFiles(_uploadsRoot, "*", SearchOption.AllDirectories).ToHashSet()
-            : new();
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
@@ -91,16 +89,6 @@ public class TestApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IPaymentGateway>();
             services.AddSingleton<IPaymentGateway>(Payments);
         });
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (!disposing || _uploadsRoot == null || !Directory.Exists(_uploadsRoot)) return;
-        foreach (var file in Directory.GetFiles(_uploadsRoot, "*", SearchOption.AllDirectories))
-            if (!_preexistingUploads.Contains(file)) File.Delete(file);
-        foreach (var dir in Directory.GetDirectories(_uploadsRoot))
-            if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
     }
 
     public HttpClient ClientFor(string? token = null)

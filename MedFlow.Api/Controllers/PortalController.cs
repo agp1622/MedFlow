@@ -23,21 +23,21 @@ public class PortalController : ControllerBase
     private readonly IPortalRepository _portal;
     private readonly IBookingRepository _booking;
     private readonly IWaitlistRepository _waitlist;
-    private readonly IWebHostEnvironment _env;
+    private readonly IAttachmentStorage _storage;
     private readonly IAuditService _audit;
     private readonly BookingConfirmationService _confirmation;
     private readonly IPaymentGateway _payments;
     private readonly IConfiguration _config;
     private readonly ILogger<PortalController> _logger;
 
-    public PortalController(IPortalRepository portal, IBookingRepository booking, IWaitlistRepository waitlist, IWebHostEnvironment env, IAuditService audit,
+    public PortalController(IPortalRepository portal, IBookingRepository booking, IWaitlistRepository waitlist, IAttachmentStorage storage, IAuditService audit,
         BookingConfirmationService confirmation, IPaymentGateway payments, IConfiguration config, ILogger<PortalController> logger)
     {
         _confirmation = confirmation;
         _portal = portal;
         _booking = booking;
         _waitlist = waitlist;
-        _env = env;
+        _storage = storage;
         _audit = audit;
         _payments = payments;
         _config = config;
@@ -144,9 +144,8 @@ public class PortalController : ControllerBase
         var attachment = await _portal.GetSharedAttachmentAsync(id, patient.Id);
         if (attachment == null) return NotFound();
 
-        var filePath = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "attachments",
-            attachment.PatientId.ToString(), attachment.StoredFileName);
-        if (!System.IO.File.Exists(filePath)) return NotFound();
+        var filePath = _storage.Find(attachment.PatientId, attachment.StoredFileName);
+        if (filePath == null) return NotFound();
 
         if (!await AuditViewAsync(patient, AuditItemKind.Attachment, id)) return Unavailable();
         await _portal.LogAccessAsync(patient.Id, "Attachment", new[] { id }, "Download");

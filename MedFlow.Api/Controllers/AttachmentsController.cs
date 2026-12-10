@@ -1,5 +1,6 @@
 using MedFlow.Api.Authorization;
 using MedFlow.Api.Localization;
+using MedFlow.Api.Services;
 using MedFlow.Core;
 using MedFlow.Api.Extensions;
 using MedFlow.Core.DTOs;
@@ -17,7 +18,7 @@ namespace MedFlow.Api.Controllers;
 public class AttachmentsController : ControllerBase
 {
     private readonly IPatientAttachmentRepository _attachments;
-    private readonly IWebHostEnvironment _env;
+    private readonly IAttachmentStorage _storage;
     private readonly IAuditService _audit;
 
     private static readonly HashSet<string> AllowedContentTypes = new(StringComparer.OrdinalIgnoreCase)
@@ -36,10 +37,10 @@ public class AttachmentsController : ControllerBase
 
     private const long MaxFileSize = 50 * 1024 * 1024; // 50 MB
 
-    public AttachmentsController(IPatientAttachmentRepository attachments, IWebHostEnvironment env, IAuditService audit)
+    public AttachmentsController(IPatientAttachmentRepository attachments, IAttachmentStorage storage, IAuditService audit)
     {
         _attachments = attachments;
-        _env = env;
+        _storage = storage;
         _audit = audit;
     }
 
@@ -74,12 +75,7 @@ public class AttachmentsController : ControllerBase
         // Checked before anything is written to disk
         if (!await this.AuditAsync(_audit, patientId, AuditAction.Change, AuditItemKind.Attachment, null)) return NotFound();
         var storedFileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
-        var uploadDir = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "attachments", patientId.ToString());
-        Directory.CreateDirectory(uploadDir);
-
-        var filePath = Path.Combine(uploadDir, storedFileName);
-        await using var stream = new FileStream(filePath, FileMode.Create);
-        await file.CopyToAsync(stream);
+        await _storage.SaveAsync(patientId, storedFileName, file);
 
         var attachment = new PatientAttachment
         {
@@ -109,10 +105,8 @@ public class AttachmentsController : ControllerBase
         if (attachment == null) return NotFound();
         if (!await this.AuditAsync(_audit, attachment.PatientId, AuditAction.View, AuditItemKind.Attachment, attachment.Id)) return NotFound();
 
-        var filePath = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "attachments",
-            attachment.PatientId.ToString(), attachment.StoredFileName);
-
-        if (!System.IO.File.Exists(filePath))
+        var filePath = _storage.Find(attachment.PatientId, attachment.StoredFileName);
+        if (filePath == null)
             return NotFound(this.T("Attachment.Missing"));
 
         var bytes = await System.IO.File.ReadAllBytesAsync(filePath);
@@ -127,10 +121,8 @@ public class AttachmentsController : ControllerBase
         if (attachment == null) return NotFound();
         if (!await this.AuditAsync(_audit, attachment.PatientId, AuditAction.View, AuditItemKind.Attachment, attachment.Id)) return NotFound();
 
-        var filePath = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "attachments",
-            attachment.PatientId.ToString(), attachment.StoredFileName);
-
-        if (!System.IO.File.Exists(filePath))
+        var filePath = _storage.Find(attachment.PatientId, attachment.StoredFileName);
+        if (filePath == null)
             return NotFound(this.T("Attachment.Missing"));
 
         var bytes = await System.IO.File.ReadAllBytesAsync(filePath);
@@ -160,11 +152,7 @@ public class AttachmentsController : ControllerBase
         if (!await this.AuditAsync(_audit, attachment.PatientId, AuditAction.Change, AuditItemKind.Attachment, id)) return NotFound();
 
         // Delete file from disk
-        var filePath = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "attachments",
-            attachment.PatientId.ToString(), attachment.StoredFileName);
-
-        if (System.IO.File.Exists(filePath))
-            System.IO.File.Delete(filePath);
+        _storage.Delete(attachment.PatientId, attachment.StoredFileName);
 
         // Soft-delete DB record
         await _attachments.DeleteAsync(id);
