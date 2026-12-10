@@ -72,7 +72,8 @@ npm run dev
 | `Jwt:Issuer` | Token issuer (default: `MedFlowApi`) |
 | `Jwt:Audience` | Token audience (default: `MedFlowClient`) |
 | `Jwt:ExpiryMinutes` | Token lifetime in minutes |
-| `AllowedOrigins` | CORS allowed origins array (the first entry is used for links in emails) |
+| `AllowedOrigins` | CORS allowed origins array (the first entry is used for links in emails). Outside Development the API refuses to start if it is empty, has wildcards or placeholders, or uses http for a non-localhost origin |
+| `AllowedHosts` | Host names the API answers to, separated by `;` (default `localhost`). Outside Development a wildcard or placeholder stops the startup; set `AllowedHosts` to the API's public host name |
 | `Payments:SecretKey` | Stripe secret key (`sk_...`); online payment is disabled while empty. Set via environment (`Payments__SecretKey`) |
 | `Payments:WebhookSecret` | Stripe webhook signing secret (`whsec_...`). Point a Stripe webhook for `checkout.session.completed` at `POST /api/payments/webhook` |
 | `Maintenance:IntervalMinutes` | How often overdue invoices and expiring prescriptions are updated automatically (default 60) |
@@ -283,7 +284,7 @@ Azure DevOps Pipeline
 - [ ] Enable SQL Server firewall rules (restrict to App Service IPs)
 - [ ] Enable HTTPS-only on App Service
 - [ ] Set `ASPNETCORE_ENVIRONMENT=Production`
-- [ ] Review CORS `AllowedOrigins` to match your exact frontend URL
+- [ ] Set `AllowedOrigins` to your exact frontend URL and `AllowedHosts` to the API's host name (the API refuses to start in Production otherwise)
 - [ ] Enable Azure App Service managed identity for Key Vault access
 - [ ] Set up Application Insights for monitoring
 

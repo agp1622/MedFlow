@@ -26,6 +26,10 @@ builder.Host.UseSerilog();
 // Infrastructure (EF, Identity, Repos)
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// Unsafe CORS origins or host filtering fail the startup outside Development
+MedFlow.Api.Configuration.HostingConfigValidator.Validate(
+    builder.Configuration.GetSection("AllowedOrigins").Get<string[]>(), builder.Configuration["AllowedHosts"], builder.Environment);
+
 // JWT Auth
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 MedFlow.Api.Configuration.JwtKeyValidator.Validate(jwtSettings["Key"], builder.Environment);
