@@ -115,6 +115,8 @@ public static class Messages
         ["Appointment.PastDate"] = ("La cita no puede programarse en el pasado.", "An appointment cannot be scheduled in the past."),
         ["Prescription.IssuedInFuture"] = ("La fecha de emisión no puede estar en el futuro.", "The issue date cannot be in the future."),
         ["Prescription.ExpiryBeforeIssued"] = ("La fecha de vencimiento debe ser posterior a la fecha de emisión.", "The expiry date must be after the issue date."),
+        ["Invoice.AmountInvalid"] = ("El importe debe estar entre 0,01 y 1.000.000,00, con un máximo de dos decimales.", "The amount must be between 0.01 and 1,000,000.00 with at most two decimals."),
+        ["Invoice.DueDatePast"] = ("La fecha de vencimiento no puede estar en el pasado.", "The due date cannot be in the past."),
         ["Patient.DobInvalid"] = ("La fecha de nacimiento no es válida: no puede ser futura ni anterior a 1900.", "The date of birth is not valid: it cannot be in the future or before 1900."),
         ["Patient.Insurance.Field.Group"] = ("El número de grupo", "Group number"),
         ["Patient.Insurance.Field.PayerId"] = ("El ID del pagador", "Payer ID"),

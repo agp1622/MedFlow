@@ -271,8 +271,8 @@ function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
 const invSchema = z.object({
   patientId: z.coerce.number().min(1, 'appointments.selectPatient'),
   serviceDescription: z.string().min(1, 'validation.required'),
-  amount: z.coerce.number().min(0.01, 'billing.amountPositive'),
-  dueDate: z.string().optional(),
+  amount: z.coerce.number().min(0.01, 'billing.amountPositive').max(1_000_000, 'billing.amountTooLarge'),
+  dueDate: z.string().optional().refine(v => !v || v >= todayISO(), 'billing.dueDatePast'),
   notes: z.string().optional(),
 })
 type InvForm = z.infer<typeof invSchema>
@@ -306,12 +306,13 @@ function NewInvoiceModal({ onClose }: { onClose: () => void }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="label">{t('billing.form.amount')}</label>
-            <input className="input" type="number" step="0.01" min="0" placeholder="0.00" {...register('amount')} />
+            <input className="input" type="number" step="0.01" min="0.01" max="1000000" placeholder="0.00" {...register('amount')} />
             {errors.amount && <p className="text-red-500 text-xs mt-1">{t(errors.amount.message as ParseKeys)}</p>}
           </div>
           <div>
             <label className="label">{t('billing.form.dueDate')}</label>
-            <input className="input" type="date" {...register('dueDate')} />
+            <input className="input" type="date" min={todayISO()} {...register('dueDate')} />
+            {errors.dueDate && <p className="text-red-500 text-xs mt-1">{t(errors.dueDate.message as ParseKeys)}</p>}
           </div>
         </div>
         <div>

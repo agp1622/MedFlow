@@ -193,6 +193,7 @@ public class InvoicesController : ControllerBase
     [HasPermission(Permission.InvoicesWrite)]
     public async Task<ActionResult<InvoiceDto>> Create([FromBody] CreateInvoiceRequest req)
     {
+        if (ValidateAmountAndDueDate(req.Amount, req.DueDate, checkAmount: true, checkDueDate: true) is { } invalid) return invalid;
         var scope = this.GetScope();
         if (!await this.AuditAsync(_audit, req.PatientId, AuditAction.Change, AuditItemKind.Invoice, null)) return NotFound();
         // The linked appointment must be the same patient's, in this clinic
@@ -232,6 +233,9 @@ public class InvoicesController : ControllerBase
     {
         var inv = await _invoices.GetInClinicAsync(id, this.GetScope().ClinicId);
         if (inv == null) return NotFound();
+        // Only what actually changes is checked, so old records can still be marked paid or annotated
+        if (ValidateAmountAndDueDate(req.Amount, req.DueDate,
+                checkAmount: req.Amount != inv.Amount, checkDueDate: req.DueDate != inv.DueDate) is { } invalid) return invalid;
         var before = AuditDiff.Snapshot(inv);
         inv.ServiceDescription = req.ServiceDescription;
         inv.Amount = req.Amount;
@@ -270,6 +274,26 @@ public class InvoicesController : ControllerBase
         if (!await this.AuditAsync(_audit, inv.PatientId, AuditAction.Change, AuditItemKind.Invoice, id)) return NotFound();
         await _invoices.DeleteAsync(id);
         return NoContent();
+    }
+
+    public const decimal MaxInvoiceAmount = 1_000_000.00m;
+
+    /// <summary>Localized 400 for an amount outside 0.01..1,000,000 (two decimals) or a due date more than a day in the past; null when valid.</summary>
+    private BadRequestObjectResult? ValidateAmountAndDueDate(decimal amount, DateTime? dueDate, bool checkAmount, bool checkDueDate)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (checkAmount && (amount < 0.01m || amount > MaxInvoiceAmount || decimal.Round(amount, 2) != amount))
+            errors["amount"] = new[] { this.T("Invoice.AmountInvalid") };
+        // One day of slack because the picked date is a local date and the server clock is UTC
+        if (checkDueDate && dueDate is { } due && due.Date < DateTime.UtcNow.Date.AddDays(-1))
+            errors["dueDate"] = new[] { this.T("Invoice.DueDatePast") };
+        if (errors.Count == 0) return null;
+        return BadRequest(new ValidationProblemDetails(errors)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = this.T("Error.Validation"),
+            Instance = Request.Path
+        });
     }
 }
 
