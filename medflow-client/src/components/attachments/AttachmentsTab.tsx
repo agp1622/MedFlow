@@ -316,7 +316,7 @@ export function AttachmentsTab({ patientId, readOnly = false }: { patientId: num
                   <p className="text-[10px] text-gray-300">{fmt.relative(file.createdAt)}</p>
                   {!readOnly && <ShareToggle
                     shared={!!file.sharedWithPatient}
-                    disabled={sharingMutation.isPending}
+                    disabled={sharingMutation.isPending} aria-busy={sharingMutation.isPending}
                     onChange={shared => sharingMutation.mutate({ id: file.id, patientId, shared })}
                   />}
                 </div>

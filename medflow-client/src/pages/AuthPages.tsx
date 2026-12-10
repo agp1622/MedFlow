@@ -300,7 +300,7 @@ export function ForgotPasswordPage() {
           <Field label={t('auth.email')} error={errors.email?.message}>
             <input className="input" type="email" placeholder={t('auth.emailPlaceholderDoctor')} {...register('email')} />
           </Field>
-          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending}>
+          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending} aria-busy={mutation.isPending}>
             {mutation.isPending ? <Spinner className="w-4 h-4" /> : t('auth.forgot.submit')}
           </button>
           <p className="text-center text-sm text-gray-500">
@@ -361,7 +361,7 @@ export function ResetPasswordPage() {
           <Field label={t('auth.reset.confirmNew')} error={errors.confirmPassword?.message}>
             <input className="input" type="password" placeholder={t('auth.repeatPassword')} {...register('confirmPassword')} />
           </Field>
-          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending}>
+          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending} aria-busy={mutation.isPending}>
             {mutation.isPending ? <Spinner className="w-4 h-4" /> : t('auth.reset.submit')}
           </button>
         </form>
@@ -411,7 +411,7 @@ export function AcceptInvitePage() {
           <Field label={t('auth.confirmPassword')} error={errors.confirmPassword?.message}>
             <PasswordInput placeholder={t('auth.repeatPassword')} registration={register('confirmPassword')} />
           </Field>
-          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending}>
+          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending} aria-busy={mutation.isPending}>
             {mutation.isPending ? <Spinner className="w-4 h-4" /> : t('auth.invite.submit')}
           </button>
         </form>
@@ -484,7 +484,7 @@ export function AcceptStaffInvitePage() {
           <Field label={t('auth.confirmPassword')} error={errors.confirmPassword?.message}>
             <PasswordInput placeholder={t('auth.repeatPassword')} registration={register('confirmPassword')} />
           </Field>
-          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending}>
+          <button type="submit" className="btn-primary w-full h-10" disabled={mutation.isPending} aria-busy={mutation.isPending}>
             {mutation.isPending ? <Spinner className="w-4 h-4" /> : t('auth.staffInvite.submit')}
           </button>
         </form>

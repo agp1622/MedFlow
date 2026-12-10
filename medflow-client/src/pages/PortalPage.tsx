@@ -72,7 +72,7 @@ function BookingSection() {
       ) : (
         <div className="flex flex-wrap gap-2">
           {slots.data.map(s => (
-            <button key={s.startsAt} className="btn-secondary" disabled={book.isPending}
+            <button key={s.startsAt} className="btn-secondary" disabled={book.isPending} aria-busy={book.isPending}
               onClick={() => book.mutate({ startsAt: s.startsAt, reason: reason.trim() || undefined })}>
               {new Date(s.startsAt).toISOString().slice(11, 16)}
             </button>

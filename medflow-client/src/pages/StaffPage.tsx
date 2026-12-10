@@ -55,7 +55,7 @@ export function StaffPage() {
               <input id="clinic-name" className="input" maxLength={200} {...clinicForm.register('name')} />
               {clinicForm.formState.errors.name && <p className="text-red-500 text-xs mt-1">{t('validation.required')}</p>}
             </div>
-            <button type="submit" className="btn-secondary" disabled={rename.isPending}>{t('clinic.save')}</button>
+            <button type="submit" className="btn-secondary" disabled={rename.isPending} aria-busy={rename.isPending}>{t('clinic.save')}</button>
           </form>
         </section>
 
@@ -77,7 +77,7 @@ export function StaffPage() {
                 {INVITABLE.map(r => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
               </select>
             </div>
-            <button type="submit" className="btn-primary mt-6" disabled={invite.isPending}>
+            <button type="submit" className="btn-primary mt-6" disabled={invite.isPending} aria-busy={invite.isPending}>
               {invite.isPending ? <Spinner className="w-4 h-4" /> : t('staff.invite.send')}
             </button>
           </form>
@@ -105,7 +105,7 @@ export function StaffPage() {
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600">{m.email}</td>
                     <td className="px-4 py-3">
-                      <select className="input py-1.5" value={m.role} disabled={changeRole.isPending}
+                      <select className="input py-1.5" value={m.role} disabled={changeRole.isPending} aria-busy={changeRole.isPending}
                         aria-label={t('staff.roleFor', { name })}
                         onChange={e => changeRole.mutate({ id: m.id, role: e.target.value as ClinicRole })}>
                         {STAFF_ROLES.map(r => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
@@ -119,12 +119,12 @@ export function StaffPage() {
                     <td className="px-4 py-3 text-sm text-gray-500">{fmt.date(m.joinedAt)}</td>
                     <td className="px-4 py-3 text-right">
                       {m.isActive ? (
-                        <button className="btn-secondary text-xs" disabled={setActive.isPending}
+                        <button className="btn-secondary text-xs" disabled={setActive.isPending} aria-busy={setActive.isPending}
                           onClick={() => { if (confirm(t('staff.confirmDeactivate'))) setActive.mutate({ id: m.id, active: false }) }}>
                           {t('staff.deactivate')}
                         </button>
                       ) : (
-                        <button className="btn-secondary text-xs" disabled={setActive.isPending}
+                        <button className="btn-secondary text-xs" disabled={setActive.isPending} aria-busy={setActive.isPending}
                           onClick={() => setActive.mutate({ id: m.id, active: true })}>
                           {t('staff.reactivate')}
                         </button>
@@ -149,7 +149,7 @@ export function StaffPage() {
                     <p className="text-sm font-medium text-gray-900 break-all">{i.email}</p>
                     <p className="text-xs text-gray-500">{t(`roles.${i.role}`)} · {t('staff.pending.expires')} {fmt.date(i.expiresAt)}</p>
                   </div>
-                  <button className="btn-secondary" disabled={revoke.isPending}
+                  <button className="btn-secondary" disabled={revoke.isPending} aria-busy={revoke.isPending}
                     aria-label={`${t('staff.pending.revoke')} ${i.email}`} onClick={() => revoke.mutate(i.id)}>
                     <Trash2 size={14} /> {t('staff.pending.revoke')}
                   </button>

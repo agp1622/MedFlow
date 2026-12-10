@@ -42,7 +42,7 @@ export function WaitlistPage() {
               )} />
               {errors.patientId && <p className="text-red-500 text-xs mt-1">{t(errors.patientId.message as ParseKeys)}</p>}
             </div>
-            <button type="submit" className="btn-primary mt-6" disabled={add.isPending}>
+            <button type="submit" className="btn-primary mt-6" disabled={add.isPending} aria-busy={add.isPending}>
               {add.isPending ? <Spinner className="w-4 h-4" /> : t('waitlist.add')}
             </button>
           </form>
@@ -59,7 +59,7 @@ export function WaitlistPage() {
                     <p className="text-sm font-medium text-gray-900">{i + 1}. {e.patientName}</p>
                     <p className="text-xs text-gray-500">{t('waitlist.joinedAt')} {fmt.date(e.joinedAt)}</p>
                   </div>
-                  <button className="btn-secondary" disabled={remove.isPending}
+                  <button className="btn-secondary" disabled={remove.isPending} aria-busy={remove.isPending}
                     aria-label={`${t('waitlist.remove')} ${e.patientName}`}
                     onClick={() => remove.mutate(e.id)}>
                     <Trash2 size={14} /> {t('waitlist.remove')}

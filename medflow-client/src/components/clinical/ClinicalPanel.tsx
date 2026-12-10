@@ -47,7 +47,7 @@ function FormActions({ pending, onCancel }: { pending: boolean; onCancel: () => 
   return (
     <div className="flex justify-end gap-2 pt-1">
       <button type="button" className="btn-ghost" onClick={onCancel}>Cancel</button>
-      <button type="submit" className="btn-primary" disabled={pending}>
+      <button type="submit" className="btn-primary" disabled={pending} aria-busy={pending}>
         {pending ? <Spinner className="w-4 h-4" /> : 'Save'}
       </button>
     </div>

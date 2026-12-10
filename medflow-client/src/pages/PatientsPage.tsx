@@ -359,7 +359,7 @@ function EditInsuranceModal({ patient, onClose }: { patient: PatientDto; onClose
         </div>
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button type="submit" className="btn-primary" disabled={update.isPending}>
+          <button type="submit" className="btn-primary" disabled={update.isPending} aria-busy={update.isPending}>
             {update.isPending ? <Spinner className="w-4 h-4" /> : t('patients.insurance.save')}
           </button>
         </div>
@@ -499,7 +499,7 @@ function NotesTab({ patientId }: { patientId: number }) {
             <option value="">{t('patients.notes.useTemplate')}</option>
             {templates?.map(tpl => <option key={`${tpl.isBuiltIn}-${tpl.id}`} value={tpl.id}>{tpl.name}</option>)}
           </select>
-          <button type="button" className="btn-ghost" onClick={handleCopyForward} disabled={copyForward.isPending}>
+          <button type="button" className="btn-ghost" onClick={handleCopyForward} disabled={copyForward.isPending} aria-busy={copyForward.isPending}>
             {t('patients.notes.copyForward')}
           </button>
         </div>
@@ -517,7 +517,7 @@ function NotesTab({ patientId }: { patientId: number }) {
                 <p className="text-xs text-gray-400">{fmt.dateTime(note.noteDate)} · {note.visitType ?? t('patients.notes.general')}</p>
                 <p className="text-sm text-gray-700 mt-1 leading-relaxed">{note.content}</p>
                 {canManage && <div className="mt-2">
-                  <ShareToggle shared={!!note.sharedWithPatient} disabled={setSharing.isPending}
+                  <ShareToggle shared={!!note.sharedWithPatient} disabled={setSharing.isPending} aria-busy={setSharing.isPending}
                     onChange={shared => setSharing.mutate({ id: note.id, patientId, shared })} />
                 </div>}
               </div>
@@ -633,7 +633,7 @@ function NewPatientModal({ onClose }: { onClose: () => void }) {
         )}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button type="submit" className="btn-primary" disabled={create.isPending}>
+          <button type="submit" className="btn-primary" disabled={create.isPending} aria-busy={create.isPending}>
             {create.isPending ? <Spinner className="w-4 h-4" /> : t('patients.form.create')}
           </button>
         </div>

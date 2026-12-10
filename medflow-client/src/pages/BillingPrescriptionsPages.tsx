@@ -149,7 +149,7 @@ export function BillingPage() {
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="inline-flex gap-1 mr-1">
                         {(['json', 'csv'] as const).map(f => (
-                          <button key={f} className="btn-secondary p-1.5 gap-1 text-xs" disabled={exportClaim.isPending}
+                          <button key={f} className="btn-secondary p-1.5 gap-1 text-xs" disabled={exportClaim.isPending} aria-busy={exportClaim.isPending}
                             onClick={() => exportClaim.mutate({ id: inv.id, format: f })}
                             title={t('billing.claim.exportTitle', { format: f.toUpperCase() })}
                             aria-label={t('billing.claim.exportTitle', { format: f.toUpperCase() })}>
@@ -256,7 +256,7 @@ function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button type="submit" className="btn-primary" disabled={create.isPending}>
+          <button type="submit" className="btn-primary" disabled={create.isPending} aria-busy={create.isPending}>
             {create.isPending ? <Spinner className="w-4 h-4" /> : t('prescriptions.form.create')}
           </button>
         </div>
@@ -317,7 +317,7 @@ function NewInvoiceModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button type="submit" className="btn-primary" disabled={create.isPending}>
+          <button type="submit" className="btn-primary" disabled={create.isPending} aria-busy={create.isPending}>
             {create.isPending ? <Spinner className="w-4 h-4" /> : t('billing.form.create')}
           </button>
         </div>

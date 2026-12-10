@@ -72,7 +72,7 @@ export function SecurityPage() {
           {!status.enabled && !setup && (
             <>
               <p className="text-sm text-gray-600">{t('security.intro')}</p>
-              <button type="button" className="btn-primary" disabled={beginSetup.isPending}
+              <button type="button" className="btn-primary" disabled={beginSetup.isPending} aria-busy={beginSetup.isPending}
                 onClick={() => beginSetup.mutate(undefined, { onSuccess: setSetup })}>
                 {beginSetup.isPending ? <Spinner className="w-4 h-4" /> : t('security.start')}
               </button>
@@ -99,7 +99,7 @@ export function SecurityPage() {
                     <p className="text-red-500 text-xs mt-1">{t('security.codeInvalid')}</p>
                   )}
                 </div>
-                <button type="submit" className="btn-primary" disabled={enable.isPending}>
+                <button type="submit" className="btn-primary" disabled={enable.isPending} aria-busy={enable.isPending}>
                   {enable.isPending ? <Spinner className="w-4 h-4" /> : t('security.confirm')}
                 </button>
                 <button type="button" className="btn-secondary" onClick={() => { setSetup(null); confirmForm.reset() }}>

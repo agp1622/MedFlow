@@ -70,34 +70,34 @@ export function AppointmentsPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
                         {canWrite && a.status === 'Pending' && (
-                          <button className="btn-secondary p-1.5" title={t('appointments.confirm')}
+                          <button className="btn-secondary p-1.5" title={t('appointments.confirm')} aria-label={t('appointments.confirm')} disabled={updateStatus.isPending}
                             onClick={() => updateStatus.mutate({ id: a.id, status: 'Confirmed' })}>
                             <CheckCircle size={14} />
                           </button>
                         )}
                         {canWrite && (a.status === 'Pending' || a.status === 'Confirmed') && (
-                          <button className="btn-secondary p-1.5" title={t('appointments.markCompleted')}
+                          <button className="btn-secondary p-1.5" title={t('appointments.markCompleted')} aria-label={t('appointments.markCompleted')} disabled={updateStatus.isPending}
                             onClick={() => updateStatus.mutate({ id: a.id, status: 'Completed' })}>
                             <CheckCheck size={14} />
                           </button>
                         )}
                         {canWrite && (a.status === 'Pending' || a.status === 'Confirmed') && (
-                          <button className="btn-secondary p-1.5" title={t('appointments.markNoShow')}
+                          <button className="btn-secondary p-1.5" title={t('appointments.markNoShow')} aria-label={t('appointments.markNoShow')} disabled={updateStatus.isPending}
                             onClick={() => updateStatus.mutate({ id: a.id, status: 'NoShow' })}>
                             <UserX size={14} />
                           </button>
                         )}
                         {canWrite && (a.status === 'Pending' || a.status === 'Confirmed') && (
-                          <button className="btn-danger p-1.5" title={t('common.cancel')}
+                          <button className="btn-danger p-1.5" title={t('common.cancel')} aria-label={t('common.cancel')} disabled={updateStatus.isPending}
                             onClick={() => updateStatus.mutate({ id: a.id, status: 'Cancelled' })}>
                             <XCircle size={14} />
                           </button>
                         )}
-                        <button className="btn-ghost p-1.5" title={t('appointments.reminderLog')}
+                        <button className="btn-ghost p-1.5" title={t('appointments.reminderLog')} aria-label={t('appointments.reminderLog')}
                           onClick={() => setRemindersFor(a.id)}>
                           <Bell size={14} className="text-gray-400" />
                         </button>
-                        {canWrite && <button className="btn-ghost p-1.5" title={t('common.delete')}
+                        {canWrite && <button className="btn-ghost p-1.5" title={t('common.delete')} aria-label={t('common.delete')} disabled={deleteAppt.isPending}
                           onClick={() => { if (confirm(t('appointments.confirmDelete'))) deleteAppt.mutate(a.id) }}>
                           <Trash2 size={14} className="text-gray-400" />
                         </button>}
@@ -220,7 +220,7 @@ function NewAppointmentModal({ onClose }: { onClose: () => void }) {
         )}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button type="submit" className="btn-primary" disabled={create.isPending}>
+          <button type="submit" className="btn-primary" disabled={create.isPending} aria-busy={create.isPending}>
             {create.isPending ? <Spinner className="w-4 h-4" /> : t('appointments.form.submit')}
           </button>
         </div>

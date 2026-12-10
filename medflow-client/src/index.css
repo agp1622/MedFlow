@@ -108,6 +108,15 @@
     background-color: var(--color-input-bg-focus);
     @apply border-primary-500 ring-2 ring-primary-100;
   }
+  /* Disabled or read-only fields must look different from editable ones */
+  .input:disabled, .input[readonly] {
+    @apply cursor-not-allowed opacity-60;
+    background-color: var(--color-hover-row);
+  }
+  .btn[aria-busy='true'], .btn-primary[aria-busy='true'], .btn-secondary[aria-busy='true'],
+  .btn-danger[aria-busy='true'], .btn-ghost[aria-busy='true'] {
+    cursor: progress;
+  }
   .dark .input:focus {
     ring-color: rgba(13, 175, 200, 0.15);
   }
