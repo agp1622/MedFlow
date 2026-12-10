@@ -515,6 +515,7 @@ export const es = {
     patientResponse: 'Respuesta del paciente:',
     noResponse: 'Aún sin respuesta',
     noReminders: 'Aún no se ha intentado ningún recordatorio.',
+    pastDate: 'Elija una fecha y hora que no sea pasada',
     selectPatient: 'Seleccione un paciente',
     schedule: 'Programar cita',
     form: {

@@ -513,6 +513,7 @@ export const en: Optional<typeof es> = {
     patientResponse: 'Patient response:',
     noResponse: 'No response yet',
     noReminders: 'No reminder has been attempted yet.',
+    pastDate: 'Choose a date and time that is not in the past',
     selectPatient: 'Select a patient',
     schedule: 'Schedule Appointment',
     form: {

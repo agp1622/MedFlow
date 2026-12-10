@@ -237,7 +237,15 @@ public class WaitlistTests : IClassFixture<TestApiFactory>
 
         // Outside availability (20:00) and in the past
         await CancelAsync(doc, await Create(Tomorrow(20)));
-        await CancelAsync(doc, await Create(DateTime.UtcNow.AddDays(-2)));
+        // The API rejects past dates, so create a future visit and move it into the past directly.
+        var pastId = await Create(Tomorrow(12).AddDays(5));
+        await _f.WithDbAsync(async db =>
+        {
+            (await db.Appointments.FirstAsync(a => a.Id == pastId)).ScheduledAt = DateTime.UtcNow.AddDays(-2);
+            await db.SaveChangesAsync();
+            return 0;
+        });
+        await CancelAsync(doc, pastId);
         // Inside availability but another active appointment already holds the slot
         var held = await Create(Tomorrow(12));
         var cancelled = await Create(Tomorrow(12));
