@@ -501,6 +501,8 @@ export const en: Optional<typeof es> = {
     total_one: '{{count}} total',
     total_other: '{{count}} total',
     new: 'New Appointment',
+    markCompleted: 'Mark as completed',
+    markNoShow: 'Mark as no-show',
     cols: {
       patient: 'Patient', date: 'Date', time: 'Time', type: 'Type', duration: 'Duration',
       reason: 'Reason', status: 'Status', actions: 'Actions',

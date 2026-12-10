@@ -15,7 +15,7 @@ import { Avatar, Badge, PageSpinner, EmptyState, SearchInput, Pagination, Spinne
 import { Modal } from './PatientsPage'
 import { fmt, displayEnum } from '@/utils/format'
 import { isNotInThePast, nowLocalDateTime } from '@/utils/dates'
-import { Trash2, CheckCircle, XCircle, Bell } from 'lucide-react'
+import { Trash2, CheckCircle, XCircle, Bell, CheckCheck, UserX } from 'lucide-react'
 import type { CreateAppointmentRequest } from '@/types'
 
 export function AppointmentsPage() {
@@ -72,6 +72,18 @@ export function AppointmentsPage() {
                           <button className="btn-secondary p-1.5" title={t('appointments.confirm')}
                             onClick={() => updateStatus.mutate({ id: a.id, status: 'Confirmed' })}>
                             <CheckCircle size={14} />
+                          </button>
+                        )}
+                        {canWrite && (a.status === 'Pending' || a.status === 'Confirmed') && (
+                          <button className="btn-secondary p-1.5" title={t('appointments.markCompleted')}
+                            onClick={() => updateStatus.mutate({ id: a.id, status: 'Completed' })}>
+                            <CheckCheck size={14} />
+                          </button>
+                        )}
+                        {canWrite && (a.status === 'Pending' || a.status === 'Confirmed') && (
+                          <button className="btn-secondary p-1.5" title={t('appointments.markNoShow')}
+                            onClick={() => updateStatus.mutate({ id: a.id, status: 'NoShow' })}>
+                            <UserX size={14} />
                           </button>
                         )}
                         {canWrite && (a.status === 'Pending' || a.status === 'Confirmed') && (
