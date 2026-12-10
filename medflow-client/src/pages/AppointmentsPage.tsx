@@ -14,6 +14,7 @@ import { can } from '@/utils/permissions'
 import { Avatar, Badge, PageSpinner, EmptyState, SearchInput, Pagination, Spinner } from '@/components/ui'
 import { Modal } from './PatientsPage'
 import { fmt, displayEnum } from '@/utils/format'
+import { isNotInThePast, nowLocalDateTime } from '@/utils/dates'
 import { Trash2, CheckCircle, XCircle, Bell } from 'lucide-react'
 import type { CreateAppointmentRequest } from '@/types'
 
@@ -136,7 +137,7 @@ function ReminderLogModal({ id, onClose }: { id: number; onClose: () => void }) 
 // ── New Appointment Modal ─────────────────────────────────────────────────────
 const apptSchema = z.object({
   patientId: z.coerce.number().min(1, 'appointments.selectPatient'),
-  scheduledAt: z.string().min(1, 'validation.required'),
+  scheduledAt: z.string().min(1, 'validation.required').refine(isNotInThePast, 'appointments.pastDate'),
   durationMinutes: z.coerce.number().min(5).max(480),
   type: z.enum(['NewPatient','FollowUp','CheckUp','Consultation','LabReview','Emergency']),
   reason: z.string().optional(),
@@ -173,7 +174,7 @@ function NewAppointmentModal({ onClose }: { onClose: () => void }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="label">{t('appointments.form.dateTime')}</label>
-            <input className="input" type="datetime-local" {...register('scheduledAt')} />
+            <input className="input" type="datetime-local" min={nowLocalDateTime(10)} {...register('scheduledAt')} />
             {errors.scheduledAt && <p className="text-red-500 text-xs mt-1">{t(errors.scheduledAt.message as ParseKeys)}</p>}
           </div>
           <div>

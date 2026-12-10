@@ -1,6 +1,7 @@
 using MedFlow.Core;
 using MedFlow.Api.Authorization;
 using MedFlow.Api.Extensions;
+using MedFlow.Api.Localization;
 using MedFlow.Core.DTOs;
 using MedFlow.Core.Entities;
 using MedFlow.Core.Enums;
@@ -80,6 +81,7 @@ public class AppointmentsController : ControllerBase
     [HasPermission(Permission.AppointmentsWrite)]
     public async Task<ActionResult<AppointmentDto>> Create([FromBody] CreateAppointmentRequest req)
     {
+        if (IsInThePast(req.ScheduledAt)) return PastDateResult();
         var scope = this.GetScope();
         // The doctor must belong to the caller's clinic; anything else looks like a missing doctor
         var doctorId = await _clinics.ResolveTreatingDoctorAsync(scope, req.DoctorId);
@@ -107,6 +109,9 @@ public class AppointmentsController : ControllerBase
     {
         var appt = await _appointments.GetInClinicAsync(id, this.GetScope().ClinicId);
         if (appt == null) return NotFound();
+
+        // Only moving an appointment to a past time is refused; notes and status of a past visit stay editable
+        if (req.ScheduledAt != appt.ScheduledAt && IsInThePast(req.ScheduledAt)) return PastDateResult();
 
         var before = AuditDiff.Snapshot(appt);
         var freedAt = FreedSlot(appt);
@@ -154,4 +159,20 @@ public class AppointmentsController : ControllerBase
         if (freedAt != null) await _waitlist.OfferFreedSlotAsync(appt.DoctorId, freedAt.Value);
         return NoContent();
     }
+
+    /// <summary>
+    /// Appointment times are clinic wall-clock values with no time zone, while the server clock is UTC, so "now" in the
+    /// clinic can be up to 12 hours behind UTC. Anything earlier than that is in the past in every time zone.
+    /// </summary>
+    private static readonly TimeSpan PastTolerance = TimeSpan.FromHours(12);
+
+    private static bool IsInThePast(DateTime scheduledAt) => scheduledAt < DateTime.UtcNow - PastTolerance;
+
+    private BadRequestObjectResult PastDateResult() =>
+        BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]> { ["scheduledAt"] = new[] { this.T("Appointment.PastDate") } })
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = this.T("Error.Validation"),
+            Instance = Request.Path
+        });
 }
