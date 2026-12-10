@@ -4,6 +4,7 @@ import { useAuditLog } from '@/hooks/queries'
 import { PageSpinner, EmptyState, Pagination } from '@/components/ui'
 import { fmt, displayEnum } from '@/utils/format'
 import type { AuditAction, AuditLogQuery } from '@/types'
+import { todayISO } from '@/utils/dates'
 
 const PAGE_SIZE = 20
 
@@ -46,11 +47,11 @@ export function AuditLogTab({ patientId }: { patientId: number }) {
         </label>
         <label className="text-sm">
           <span className="block text-gray-500 mb-1">{t('audit.from')}</span>
-          <input type="date" className="input" value={from} onChange={e => update(() => setFrom(e.target.value))} />
+          <input type="date" className="input" max={to || todayISO()} value={from} onChange={e => update(() => setFrom(e.target.value))} />
         </label>
         <label className="text-sm">
           <span className="block text-gray-500 mb-1">{t('audit.to')}</span>
-          <input type="date" className="input" value={to} onChange={e => update(() => setTo(e.target.value))} />
+          <input type="date" className="input" min={from || undefined} max={todayISO()} value={to} onChange={e => update(() => setTo(e.target.value))} />
         </label>
       </div>
 

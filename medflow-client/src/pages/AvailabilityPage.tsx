@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/layout/AppLayout'
 import { PageSpinner, Spinner } from '@/components/ui'
 import { fmt, displayEnum } from '@/utils/format'
 import type { WeekDay } from '@/types'
+import { todayISO } from '@/utils/dates'
 
 const DAYS: WeekDay[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const time = z.string().regex(/^([01]\d|2[0-3]):(00|30)$/, 'availability.timeFormat')
@@ -91,7 +92,7 @@ export function AvailabilityPage() {
           <form onSubmit={blocked.handleSubmit(v => addBlocked.mutate({ date: v.date, label: v.label || undefined }, { onSuccess: () => blocked.reset() }))}
             className="flex flex-wrap items-start gap-3 mb-4">
             <div>
-              <input className="input" type="date" {...blocked.register('date')} />
+              <input className="input" type="date" min={todayISO()} {...blocked.register('date')} />
               {blocked.formState.errors.date && <p className="text-red-500 text-xs mt-1">{t(blocked.formState.errors.date.message as ParseKeys)}</p>}
             </div>
             <input className="input w-64" placeholder={t('availability.labelOptional')} maxLength={200} {...blocked.register('label')} />

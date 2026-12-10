@@ -17,7 +17,7 @@ import { Avatar, Badge, StatCard, PageSpinner, EmptyState, SearchInput, Paginati
 import { Modal } from './PatientsPage'
 import { PrintPrescriptionButton } from '@/components/prescriptions/PrintPrescriptionButton'
 import { fmt } from '@/utils/format'
-import { todayISO } from '@/utils/dates'
+import { todayISO, addDaysISO } from '@/utils/dates'
 import { Trash2, CheckCircle, FileDown } from 'lucide-react'
 import type { CreatePrescriptionRequest, CreateInvoiceRequest } from '@/types'
 
@@ -197,7 +197,7 @@ type RxForm = z.infer<typeof rxSchema>
 
 function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const { register, control, handleSubmit, formState: { errors } } = useForm<RxForm>({
+  const { register, control, handleSubmit, watch, formState: { errors } } = useForm<RxForm>({
     resolver: zodResolver(rxSchema),
     defaultValues: { patientId: 0, refillsRemaining: 1, issuedDate: todayISO() }
   })
@@ -246,7 +246,7 @@ function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
           </div>
           <div>
             <label className="label">{t('prescriptions.form.expiry')}</label>
-            <input className="input" type="date" {...register('expiryDate')} />
+            <input className="input" type="date" min={addDaysISO(watch('issuedDate'), 1) || undefined} {...register('expiryDate')} />
             {errors.expiryDate && <p className="text-red-500 text-xs mt-1">{t(errors.expiryDate.message as ParseKeys)}</p>}
           </div>
         </div>
