@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MedFlow.Core;
 using MedFlow.Core.DTOs;
 using MedFlow.Core.Entities;
@@ -238,20 +239,36 @@ public class PrescriptionRepository : Repository<Prescription>, IPrescriptionRep
 
     public async Task<int> GetExpiringCountAsync(ClinicScope scope, int daysAhead = 30) =>
         await _db.Prescriptions
-            .Where(p => p.ClinicId == scope.ClinicId && p.Status == PrescriptionStatus.Active
+            .Where(p => p.ClinicId == scope.ClinicId && (p.Status == PrescriptionStatus.Active || p.Status == PrescriptionStatus.ExpiringSoon)
                 && p.ExpiryDate <= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(daysAhead)))
             .CountAsync();
 
-    public async Task UpdateExpiryStatusesAsync()
+    public async Task<int> UpdateExpiryStatusesAsync()
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var soon = today.AddDays(30);
-        await _db.Prescriptions
-            .Where(p => p.Status == PrescriptionStatus.Active && p.ExpiryDate < today)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PrescriptionStatus.Expired));
-        await _db.Prescriptions
-            .Where(p => p.Status == PrescriptionStatus.Active && p.ExpiryDate <= soon && p.ExpiryDate >= today)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PrescriptionStatus.ExpiringSoon));
+        // Expired first, from either open state (an ExpiringSoon prescription must still be able to expire)
+        var changed = await SetStatusAsync(
+            p => (p.Status == PrescriptionStatus.Active || p.Status == PrescriptionStatus.ExpiringSoon) && p.ExpiryDate < today,
+            PrescriptionStatus.Expired);
+        changed += await SetStatusAsync(
+            p => p.Status == PrescriptionStatus.Active && p.ExpiryDate >= today && p.ExpiryDate <= soon,
+            PrescriptionStatus.ExpiringSoon);
+        return changed;
+    }
+
+    // Loads and saves in batches (not a bulk SQL update) so UpdatedAt is stamped and it runs on any EF provider
+    private async Task<int> SetStatusAsync(Expression<Func<Prescription, bool>> where, PrescriptionStatus to)
+    {
+        var total = 0;
+        while (true)
+        {
+            var batch = await _db.Prescriptions.Where(where).OrderBy(p => p.Id).Take(500).ToListAsync();
+            if (batch.Count == 0) return total;
+            foreach (var p in batch) p.Status = to;
+            await _db.SaveChangesAsync();
+            total += batch.Count;
+        }
     }
 }
 
@@ -318,10 +335,22 @@ public class InvoiceRepository : Repository<Invoice>, IInvoiceRepository
     public async Task<int> GetOverdueCountAsync(ClinicScope scope) =>
         await _db.Invoices.Where(i => i.ClinicId == scope.ClinicId && i.Status == InvoiceStatus.Overdue).CountAsync();
 
-    public async Task UpdateOverdueStatusesAsync() =>
-        await _db.Invoices
-            .Where(i => i.Status == InvoiceStatus.Pending && i.DueDate < DateTime.UtcNow)
-            .ExecuteUpdateAsync(s => s.SetProperty(i => i.Status, InvoiceStatus.Overdue));
+    public async Task<int> UpdateOverdueStatusesAsync()
+    {
+        // Due dates are dates: an invoice due today is not overdue until tomorrow
+        var startOfToday = DateTime.UtcNow.Date;
+        var total = 0;
+        while (true)
+        {
+            var batch = await _db.Invoices
+                .Where(i => i.Status == InvoiceStatus.Pending && i.DueDate != null && i.DueDate < startOfToday)
+                .OrderBy(i => i.Id).Take(500).ToListAsync();
+            if (batch.Count == 0) return total;
+            foreach (var i in batch) i.Status = InvoiceStatus.Overdue;
+            await _db.SaveChangesAsync();
+            total += batch.Count;
+        }
+    }
 
     public async Task<string> GenerateInvoiceNumberAsync()
     {
@@ -432,7 +461,7 @@ public class DashboardRepository : IDashboardRepository
         var activePatients = await _db.Patients.CountAsync(p => p.ClinicId == clinicId && p.Status == PatientStatus.Active);
         var todayAppts = await _db.Appointments.CountAsync(a => a.ClinicId == clinicId && a.ScheduledAt.Date == today);
         var upcomingAppts = await _db.Appointments.CountAsync(a => a.ClinicId == clinicId && a.ScheduledAt > DateTime.UtcNow && a.Status != AppointmentStatus.Cancelled);
-        var activeRx = canRx ? await _db.Prescriptions.CountAsync(p => p.ClinicId == clinicId && p.Status == PrescriptionStatus.Active) : 0;
+        var activeRx = canRx ? await _db.Prescriptions.CountAsync(p => p.ClinicId == clinicId && (p.Status == PrescriptionStatus.Active || p.Status == PrescriptionStatus.ExpiringSoon)) : 0;
         var expiringRx = canRx ? await _db.Prescriptions.CountAsync(p => p.ClinicId == clinicId && p.Status == PrescriptionStatus.ExpiringSoon) : 0;
         var pendingAmount = canInvoices
             ? await _db.Invoices.Where(i => i.ClinicId == clinicId && (i.Status == InvoiceStatus.Pending || i.Status == InvoiceStatus.Overdue)).SumAsync(i => i.Amount)

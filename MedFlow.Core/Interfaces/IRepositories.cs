@@ -38,7 +38,8 @@ public interface IPrescriptionRepository : IRepository<Prescription>
     Task<PagedResult<PrescriptionDto>> GetPagedAsync(ClinicScope scope, QueryParams query);
     Task<IEnumerable<PrescriptionDto>> GetByPatientAsync(int patientId, ClinicScope scope);
     Task<int> GetExpiringCountAsync(ClinicScope scope, int daysAhead = 30);
-    Task UpdateExpiryStatusesAsync();
+    /// <summary>Moves prescriptions past their expiry date to Expired and those within 30 days to ExpiringSoon. Returns the rows changed.</summary>
+    Task<int> UpdateExpiryStatusesAsync();
     /// <summary>Data for the printable prescription; null unless the prescription and its patient belong to the clinic.</summary>
     Task<PrescriptionDocumentData?> GetDocumentDataAsync(int id, ClinicScope scope);
 }
@@ -55,7 +56,8 @@ public interface IInvoiceRepository : IRepository<Invoice>
     Task<IEnumerable<InvoiceDto>> GetByPatientAsync(int patientId, ClinicScope scope);
     Task<decimal> GetPendingAmountAsync(ClinicScope scope);
     Task<int> GetOverdueCountAsync(ClinicScope scope);
-    Task UpdateOverdueStatusesAsync();
+    /// <summary>Moves Pending invoices whose due date has passed (a due date is overdue the day after) to Overdue. Returns the rows changed.</summary>
+    Task<int> UpdateOverdueStatusesAsync();
     Task<string> GenerateInvoiceNumberAsync();
     Task<Invoice?> GetWithPatientAsync(int id);
     /// <summary>Data for a claim draft; null unless the invoice and its patient both belong to the clinic.</summary>
@@ -191,6 +193,14 @@ public interface IReminderProcessor
 {
     /// <summary>Sends every reminder that is due. Returns the number of emails sent.</summary>
     Task<int> ProcessDueAsync(CancellationToken ct = default);
+}
+
+public record StatusMaintenanceResult(int InvoicesMarkedOverdue, int PrescriptionsUpdated);
+
+public interface IStatusMaintenance
+{
+    /// <summary>Applies the time-based status changes (overdue invoices, expired/expiring prescriptions) across all clinics. Safe to repeat.</summary>
+    Task<StatusMaintenanceResult> RunAsync(CancellationToken ct = default);
 }
 
 public interface ILabOrderRepository
