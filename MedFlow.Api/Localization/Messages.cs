@@ -113,6 +113,8 @@ public static class Messages
 
         // Patient insurance
         ["Appointment.PastDate"] = ("La cita no puede programarse en el pasado.", "An appointment cannot be scheduled in the past."),
+        ["Prescription.IssuedInFuture"] = ("La fecha de emisión no puede estar en el futuro.", "The issue date cannot be in the future."),
+        ["Prescription.ExpiryBeforeIssued"] = ("La fecha de vencimiento debe ser posterior a la fecha de emisión.", "The expiry date must be after the issue date."),
         ["Patient.DobInvalid"] = ("La fecha de nacimiento no es válida: no puede ser futura ni anterior a 1900.", "The date of birth is not valid: it cannot be in the future or before 1900."),
         ["Patient.Insurance.Field.Group"] = ("El número de grupo", "Group number"),
         ["Patient.Insurance.Field.PayerId"] = ("El ID del pagador", "Payer ID"),

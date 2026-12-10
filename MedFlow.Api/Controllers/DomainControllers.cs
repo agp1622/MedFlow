@@ -54,6 +54,7 @@ public class PrescriptionsController : ControllerBase
     [HasPermission(Permission.PrescriptionsWrite)]
     public async Task<ActionResult<PrescriptionDto>> Create([FromBody] CreatePrescriptionRequest req)
     {
+        if (ValidateDates(req.IssuedDate, req.ExpiryDate) is { } invalid) return invalid;
         if (!await this.AuditAsync(_audit, req.PatientId, AuditAction.Change, AuditItemKind.Prescription, null)) return NotFound();
         var rx = new Prescription
         {
@@ -79,6 +80,7 @@ public class PrescriptionsController : ControllerBase
     {
         var rx = await _rx.GetInClinicAsync(id, this.GetScope().ClinicId);
         if (rx == null) return NotFound();
+        if (req.ExpiryDate != rx.ExpiryDate && ValidateDates(null, req.ExpiryDate, rx.IssuedDate) is { } invalid) return invalid;
         var before = AuditDiff.Snapshot(rx);
         rx.DrugName = req.DrugName;
         rx.Dosage = req.Dosage;
@@ -90,6 +92,25 @@ public class PrescriptionsController : ControllerBase
         if (!await this.AuditAsync(_audit, rx.PatientId, AuditAction.Change, AuditItemKind.Prescription, rx.Id, AuditDiff.Changed(before, rx))) return NotFound();
         await _rx.UpdateAsync(rx);
         return NoContent();
+    }
+
+    /// <summary>Localized 400 when the issue date is in the future or the expiry is not after the issue date; null when valid.</summary>
+    private BadRequestObjectResult? ValidateDates(DateOnly? issuedToCheck, DateOnly expiry, DateOnly? storedIssued = null)
+    {
+        var issued = issuedToCheck ?? storedIssued!.Value;
+        var errors = new Dictionary<string, string[]>();
+        // One day of slack: the server clock is UTC and clinics east of UTC are already on tomorrow
+        if (issuedToCheck is { } i && i > DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1))
+            errors["issuedDate"] = new[] { this.T("Prescription.IssuedInFuture") };
+        if (expiry <= issued)
+            errors["expiryDate"] = new[] { this.T("Prescription.ExpiryBeforeIssued") };
+        if (errors.Count == 0) return null;
+        return BadRequest(new ValidationProblemDetails(errors)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = this.T("Error.Validation"),
+            Instance = Request.Path
+        });
     }
 
     [HttpDelete("{id:int}")]

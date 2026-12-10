@@ -555,6 +555,8 @@ export const en: Optional<typeof es> = {
       refills: 'Refills remaining',
       issued: 'Issued date',
       expiry: 'Expiry date',
+      issuedFuture: 'The issue date cannot be in the future',
+      expiryAfterIssued: 'The expiry date must be after the issue date',
       instructions: 'Instructions (optional)',
       instructionsPlaceholder: 'Take with food...',
       create: 'Create Prescription',

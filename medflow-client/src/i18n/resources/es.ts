@@ -558,6 +558,8 @@ export const es = {
       refills: 'Repeticiones restantes',
       issued: 'Fecha de emisión',
       expiry: 'Fecha de vencimiento',
+      issuedFuture: 'La fecha de emisión no puede estar en el futuro',
+      expiryAfterIssued: 'La fecha de vencimiento debe ser posterior a la fecha de emisión',
       instructions: 'Instrucciones (opcional)',
       instructionsPlaceholder: 'Tomar con alimentos...',
       create: 'Crear receta',
