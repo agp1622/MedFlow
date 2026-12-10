@@ -53,7 +53,8 @@ export function LoginPage() {
   const mutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: handleResult,
-    onError: () => toast.error(t('auth.login.invalidCredentials')),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
+    onError: (err: any) => toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : t('auth.login.invalidCredentials')),
   })
 
   const googleMutation = useMutation({
@@ -63,7 +64,7 @@ export function LoginPage() {
     onError: (err: any) => {
       const data = err?.response?.data
       if (data?.code === 'patient_account') setAudience('patient')
-      toast.error(data?.error ?? t('auth.googleFailed'))
+      toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : data?.error ?? t('auth.googleFailed'))
     },
   })
 
@@ -196,7 +197,8 @@ export function RegisterPage() {
   const mutation = useMutation({
     mutationFn: ({ confirmPassword, ...rest }: RegisterForm) => authApi.register(rest),
     onSuccess: (data) => { login(data.token, data.user); navigate('/') },
-    onError: () => toast.error(t('auth.register.failed')),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
+    onError: (err: any) => toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : t('auth.register.failed')),
   })
 
   // Google sign-in here can also hit an account that has two-step verification on
