@@ -72,6 +72,7 @@ npm run dev
 | `Jwt:Issuer` | Token issuer (default: `MedFlowApi`) |
 | `Jwt:Audience` | Token audience (default: `MedFlowClient`) |
 | `Jwt:ExpiryMinutes` | Access token lifetime in minutes (default 15; the client renews it with the refresh token) |
+| `Security:RequireEmailVerification` | New accounts must confirm their email through an emailed link before they can sign in (default true). Set false for local setups without email delivery |
 | `Security:BreachedPasswordCheck` | Reject passwords found in known breaches using the Have I Been Pwned range API (only a 5 character hash prefix is sent; default true; a failed lookup never blocks). Passwords also need 10+ characters with upper case, lower case and a digit, and cannot be common or contain the user's name or email |
 | `Jwt:RefreshExpiryDays` | Refresh token lifetime in days (default 7); tokens rotate on every use and can be revoked |
 | `AllowedOrigins` | CORS allowed origins array (the first entry is used for links in emails). Outside Development the API refuses to start if it is empty, has wildcards or placeholders, or uses http for a non-localhost origin |

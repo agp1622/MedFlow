@@ -16,6 +16,9 @@ export interface AuthResponse {
 /** Returned instead of a session when the account has two-factor authentication on */
 export interface TwoFactorChallenge { twoFactorRequired: true; challengeToken: string; expires: string }
 export type LoginResult = AuthResponse | TwoFactorChallenge
+/** Registration with email verification on: no session until the emailed link is followed */
+export interface VerificationPending { verificationRequired: true; email: string; message: string }
+export type RegisterResult = AuthResponse | VerificationPending
 export interface TwoFactorVerifyRequest { challengeToken: string; code: string }
 export interface TwoFactorRecoveryRequest { challengeToken: string; recoveryCode: string }
 export interface TwoFactorStatus { enabled: boolean; recoveryCodesRemaining: number }

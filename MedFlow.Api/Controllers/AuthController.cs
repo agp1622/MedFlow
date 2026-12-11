@@ -128,7 +128,8 @@ public class AuthController : ControllerBase
             Email = req.Email,
             FirstName = req.FirstName,
             LastName = req.LastName,
-            Specialty = req.Specialty
+            Specialty = req.Specialty,
+            EmailConfirmed = !EmailVerificationRequired
         };
 
         var result = await _userManager.CreateAsync(user, req.Password);
@@ -148,7 +149,78 @@ public class AuthController : ControllerBase
         // Every registered doctor owns a clinic of their own
         await _clinics.ProvisionOwnerAsync(user.Id, $"{user.FirstName} {user.LastName}");
 
+        if (EmailVerificationRequired)
+        {
+            await SendVerificationEmailAsync(user);
+            return Ok(new { verificationRequired = true, email = user.Email, message = this.T("Auth.VerificationSent") });
+        }
+
         return Ok(await BuildAuthResponseAsync(user));
+    }
+
+    private bool EmailVerificationRequired => _config.GetValue("Security:RequireEmailVerification", true);
+
+    private string FrontendUrl =>
+        (_config.GetSection("AllowedOrigins").Get<string[]>()?.FirstOrDefault() ?? "http://localhost:5173").TrimEnd('/');
+
+    private IActionResult EmailNotVerified() =>
+        StatusCode(StatusCodes.Status403Forbidden, new { code = "email_not_verified", error = this.T("Auth.EmailNotVerified") });
+
+    /// <summary>Mails a one-time confirmation link in the language of the current request. Delivery failures never break the caller.</summary>
+    private async Task SendVerificationEmailAsync(ApplicationUser user)
+    {
+        try
+        {
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var link = $"{FrontendUrl}/verify-email?token={WebUtility.UrlEncode(token)}&email={WebUtility.UrlEncode(user.Email)}";
+            await _emailSender.SendAsync(user.Email!, this.T("Email.Verify.Subject"),
+                $"<p>{this.T("Email.Verify.Hello", WebUtility.HtmlEncode(user.FirstName))}</p>" +
+                $"<p>{this.T("Email.Verify.Body")}</p>" +
+                $"<p><a href=\"{link}\">{this.T("Email.Verify.Button")}</a></p>" +
+                $"<p>{this.T("Email.Verify.Ignore")}</p><p>{this.T("Email.Signature")}</p>");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to send the verification email for user {UserId}", user.Id);
+        }
+    }
+
+    /// <summary>Confirms the address behind an emailed link and signs the user in.</summary>
+    [HttpPost("verify-email")]
+    [EnableRateLimiting("auth-login")]
+    public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailRequest req)
+    {
+        var invalid = BadRequest(new { error = this.T("Auth.InvalidVerificationLink") });
+        var user = string.IsNullOrWhiteSpace(req.Email) ? null : await _userManager.FindByEmailAsync(req.Email);
+        if (user == null || string.IsNullOrWhiteSpace(req.Token)) return invalid;
+
+        if (!user.EmailConfirmed)
+        {
+            var result = await _userManager.ConfirmEmailAsync(user, req.Token);
+            if (!result.Succeeded) return invalid;
+        }
+        else
+        {
+            // Already confirmed: a replayed link must not mint a session
+            return invalid;
+        }
+
+        if (await _twoFactor.IsEnabledAsync(user.Id)) return Ok(TwoFactorChallenge(user));
+        return Ok(await BuildAuthResponseAsync(user));
+    }
+
+    /// <summary>Sends a fresh verification link. The answer never reveals whether the address is registered.</summary>
+    [HttpPost("resend-verification")]
+    [EnableRateLimiting("forgot-password")]
+    public async Task<IActionResult> ResendVerification([FromBody] ForgotPasswordRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Email) || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(req.Email))
+            return BadRequest(new { errors = new[] { this.T("Auth.ValidEmailRequired") } });
+
+        var user = await _userManager.FindByEmailAsync(req.Email);
+        if (user != null && !user.EmailConfirmed && await _userManager.HasPasswordAsync(user))
+            await SendVerificationEmailAsync(user);
+        return Ok(new { message = this.T("Auth.VerificationRequested") });
     }
 
     [HttpPost("login")]
@@ -163,7 +235,7 @@ public class AuthController : ControllerBase
         {
             return await _twoFactor.CheckPasswordForChallengeAsync(user.Id, req.Password) switch
             {
-                SecondFactorResult.Ok => Ok(TwoFactorChallenge(user)),
+                SecondFactorResult.Ok => user.EmailConfirmed ? Ok(TwoFactorChallenge(user)) : EmailNotVerified(),
                 SecondFactorResult.LockedOut => Unauthorized(new { error = this.T("Auth.AccountLocked") }),
                 _ => Unauthorized(new { error = this.T("Auth.InvalidCredentials") })
             };
@@ -175,6 +247,9 @@ public class AuthController : ControllerBase
             if (result.IsLockedOut) return Unauthorized(new { error = this.T("Auth.AccountLocked") });
             return Unauthorized(new { error = this.T("Auth.InvalidCredentials") });
         }
+
+        // Only someone who proved the password learns the account exists but is unverified
+        if (!user.EmailConfirmed) return EmailNotVerified();
 
         return Ok(await BuildAuthResponseAsync(user));
     }
@@ -205,7 +280,8 @@ public class AuthController : ControllerBase
                     Email = payload.Email,
                     FirstName = payload.GivenName ?? "Unknown",
                     LastName = payload.FamilyName ?? "Unknown",
-                    Specialty = "General Practice" // Default for Google Sign-In
+                    Specialty = "General Practice", // Default for Google Sign-In
+                    EmailConfirmed = true // Google has verified the address
                 };
 
                 var result = await _userManager.CreateAsync(user); // No password for Google Sign-In users
@@ -223,6 +299,12 @@ public class AuthController : ControllerBase
                 _db.Doctors.Add(doctor);
                 await _db.SaveChangesAsync();
                 await _clinics.ProvisionOwnerAsync(user.Id, $"{user.FirstName} {user.LastName}");
+            }
+
+            if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true; // a verified Google token proves control of the address
+                await _userManager.UpdateAsync(user);
             }
 
             // Google has verified the address, but a user who turned on MedFlow 2FA is never let past it
@@ -372,7 +454,7 @@ public class AuthController : ControllerBase
             return BadRequest(new { errors = new[] { this.T("Auth.ValidEmailRequired") } });
 
         var genericMessage = this.T("Auth.ResetRequested");
-        var frontendUrl = (_config.GetSection("AllowedOrigins").Get<string[]>()?.FirstOrDefault() ?? "http://localhost:5173").TrimEnd('/');
+        var frontendUrl = FrontendUrl;
 
         try
         {

@@ -1,6 +1,6 @@
 import api from './client'
 import type {
-  AuthResponse, LoginResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest,
+  AuthResponse, LoginResult, RegisterResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest,
   ForgotPasswordRequest, ResetPasswordRequest,
   PagedResult, QueryParams,
   PatientDto, PatientSummaryDto, CreatePatientRequest, UpdatePatientRequest,
@@ -36,7 +36,9 @@ export const authApi = {
   verifyTwoFactor: (data: TwoFactorVerifyRequest) => api.post<AuthResponse>('/auth/2fa/verify', data).then(r => r.data),
   recoverTwoFactor: (data: TwoFactorRecoveryRequest) => api.post<AuthResponse>('/auth/2fa/recovery', data).then(r => r.data),
   logoutAll: () => api.post('/auth/logout-all').then(() => undefined),
-  register: (data: RegisterRequest) => api.post<AuthResponse>('/auth/register', data).then(r => r.data),
+  register: (data: RegisterRequest) => api.post<RegisterResult>('/auth/register', data).then(r => r.data),
+  verifyEmail: (data: { email: string; token: string }) => api.post<LoginResult>('/auth/verify-email', data).then(r => r.data),
+  resendVerification: (email: string) => api.post<{ message: string }>('/auth/resend-verification', { email }).then(r => r.data),
   forgotPassword: (data: ForgotPasswordRequest) => api.post<{ message: string }>('/auth/forgot-password', data).then(r => r.data),
   resetPassword:  (data: ResetPasswordRequest)  => api.post<{ message: string }>('/auth/reset-password', data).then(r => r.data),
   acceptInvitation: (data: AcceptInvitationRequest) => api.post<AuthResponse>('/auth/accept-invitation', data).then(r => r.data),

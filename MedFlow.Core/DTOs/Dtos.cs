@@ -8,6 +8,7 @@ public record RegisterRequest(string Email, string Password, string FirstName, s
 public record LoginRequest(string Email, string Password);
 public record RefreshRequest(string RefreshToken);
 public record GoogleLoginRequest(string Credential);
+public record VerifyEmailRequest(string Email, string Token);
 public record AuthResponse(string Token, string RefreshToken, DateTime Expires, UserDto User);
 public record UserDto(string Id, string Email, string FirstName, string LastName, string Specialty, string Role = "Doctor",
     int? ClinicId = null, string? ClinicName = null);

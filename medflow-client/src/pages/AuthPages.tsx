@@ -1,5 +1,5 @@
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { tError } from '@/i18n'
 import { useForm } from 'react-hook-form'
@@ -14,6 +14,80 @@ import toast from 'react-hot-toast'
 import { GoogleLogin } from '@react-oauth/google'
 import type { AuthResponse, LoginResult } from '@/types'
 import { strongPassword } from '@/utils/password'
+
+// ── Email verification ────────────────────────────────────────────────────────
+/** Shown after sign-up, or when a sign-in is refused because the address is not confirmed yet. */
+function CheckEmailStep({ email, onBack }: { email: string; onBack: () => void }) {
+  const { t } = useTranslation()
+  const resend = useMutation({
+    mutationFn: () => authApi.resendVerification(email),
+    onSuccess: () => toast.success(t('auth.verify.resent')),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
+    onError: (err: any) => toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : t('auth.verify.resendFailed')),
+  })
+  return (
+    <AuthShell title={t('auth.verify.checkTitle')} subtitle={t('auth.verify.checkSubtitle', { email })}>
+      <div className="space-y-4 text-center">
+        <p className="text-sm text-gray-700">{t('auth.verify.checkHint')}</p>
+        <button type="button" className="btn-primary w-full h-10" onClick={() => resend.mutate()} disabled={resend.isPending}
+          aria-busy={resend.isPending}>
+          {resend.isPending ? <Spinner className="w-4 h-4" /> : t('auth.verify.resend')}
+        </button>
+        <button type="button" className="text-primary-600 text-sm font-semibold hover:underline" onClick={onBack}>
+          {t('auth.verify.back')}
+        </button>
+      </div>
+    </AuthShell>
+  )
+}
+
+/** Lands from the emailed link: confirms the address and signs the user straight in. */
+export function VerifyEmailPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const login = useAuthStore(s => s.login)
+  const [params] = useSearchParams()
+  const token = params.get('token') ?? ''
+  const email = params.get('email') ?? ''
+  const [challenge, setChallenge] = useState<string | null>(null)
+  const [failed, setFailed] = useState(!token || !email)
+  const started = useRef(false)
+
+  const mutation = useMutation({
+    mutationFn: () => authApi.verifyEmail({ email, token }),
+    onSuccess: data => {
+      if ('twoFactorRequired' in data) { setChallenge(data.challengeToken); return }
+      login(data.token, data.user, data.refreshToken); navigate('/')
+    },
+    onError: () => setFailed(true),
+  })
+
+  useEffect(() => {
+    // A link is single-use: never fire it twice (React strict mode re-runs effects)
+    if (failed || started.current) return
+    started.current = true
+    mutation.mutate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on arrival
+  }, [])
+
+  if (challenge) {
+    return <TwoFactorStep challenge={challenge} onBack={() => navigate('/login')}
+      onSuccess={data => { login(data.token, data.user, data.refreshToken); navigate('/') }} />
+  }
+
+  return (
+    <AuthShell title={t('auth.verify.title')} subtitle={t('auth.verify.subtitle')}>
+      {failed ? (
+        <div className="space-y-4 text-center">
+          <p className="text-sm text-gray-700">{t('auth.verify.invalidLink')}</p>
+          <Link to="/login" className="btn-primary w-full h-10 inline-flex items-center justify-center">{t('auth.goToSignIn')}</Link>
+        </div>
+      ) : (
+        <div className="flex justify-center py-6" role="status" aria-live="polite"><Spinner className="w-6 h-6" /></div>
+      )}
+    </AuthShell>
+  )
+}
 
 // ── Login ─────────────────────────────────────────────────────────────────────
 const loginSchema = z.object({
@@ -34,6 +108,8 @@ export function LoginPage() {
 
   // Set when the password (or Google) step succeeded but the account needs a second factor
   const [challenge, setChallenge] = useState<string | null>(null)
+  // Set when the password was right but the address has not been confirmed yet
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
 
   const finish = (data: AuthResponse) => {
     // Each tab only signs in its own kind of account
@@ -55,7 +131,10 @@ export function LoginPage() {
     mutationFn: authApi.login,
     onSuccess: handleResult,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
-    onError: (err: any) => toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : t('auth.login.invalidCredentials')),
+    onError: (err: any, vars) => {
+      if (err?.response?.data?.code === 'email_not_verified') { setUnverifiedEmail(vars.email); return }
+      toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : t('auth.login.invalidCredentials'))
+    },
   })
 
   const googleMutation = useMutation({
@@ -72,6 +151,7 @@ export function LoginPage() {
   if (challenge) {
     return <TwoFactorStep challenge={challenge} onSuccess={finish} onBack={() => setChallenge(null)} />
   }
+  if (unverifiedEmail) return <CheckEmailStep email={unverifiedEmail} onBack={() => setUnverifiedEmail(null)} />
 
   return (
     <AuthShell
@@ -194,10 +274,14 @@ export function RegisterPage() {
   const navigate = useNavigate()
   const login = useAuthStore(s => s.login)
   const { register, handleSubmit, formState: { errors } } = useForm<RegisterForm>({ resolver: zodResolver(registerSchema) })
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null)
 
   const mutation = useMutation({
     mutationFn: ({ confirmPassword, ...rest }: RegisterForm) => authApi.register(rest),
-    onSuccess: (data) => { login(data.token, data.user, data.refreshToken); navigate('/') },
+    onSuccess: (data) => {
+      if ('verificationRequired' in data) { setPendingEmail(data.email); return }
+      login(data.token, data.user, data.refreshToken); navigate('/')
+    },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
     onError: (err: any) => toast.error(
       err?.response?.status === 429 ? t('errors.tooManyRequests')
@@ -219,6 +303,7 @@ export function RegisterPage() {
     return <TwoFactorStep challenge={challenge} onBack={() => setChallenge(null)}
       onSuccess={data => { login(data.token, data.user, data.refreshToken); navigate('/') }} />
   }
+  if (pendingEmail) return <CheckEmailStep email={pendingEmail} onBack={() => navigate('/login')} />
 
   return (
     <AuthShell title={t('auth.register.title')} subtitle={t('auth.register.subtitle')}>
