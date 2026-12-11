@@ -104,8 +104,8 @@ public class LocalizationTests : IClassFixture<TestApiFactory>
     }
 
     [Theory]
-    [InlineData("es", "La contraseña debe tener al menos 8 caracteres.")]
-    [InlineData("en", "Passwords must be at least 8 characters.")]
+    [InlineData("es", "La contraseña debe tener al menos 10 caracteres.")]
+    [InlineData("en", "Passwords must be at least 10 characters.")]
     public async Task Identity_password_errors_are_localized_and_never_raw(string lang, string expected)
     {
         var res = await Client(lang).PostAsJsonAsync("/api/auth/register",

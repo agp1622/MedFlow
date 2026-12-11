@@ -26,14 +26,18 @@ public static class DependencyInjection
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
             options.Password.RequireDigit = true;
-            options.Password.RequiredLength = 8;
+            options.Password.RequiredLength = PasswordPolicy.MinimumLength;
             options.Password.RequireNonAlphanumeric = false;
             options.Password.RequireUppercase = true;
+            options.Password.RequireLowercase = true;
+            options.Password.RequiredUniqueChars = 4;
             options.User.RequireUniqueEmail = true;
         })
+        .AddPasswordValidator<StrongPasswordValidator>()
         .AddEntityFrameworkStores<AppDbContext>()
         .AddDefaultTokenProviders();
 
+        services.AddSingleton<IBreachedPasswordChecker, PwnedPasswordChecker>();
         services.Configure<EmailSettings>(config.GetSection(EmailSettings.SectionName));
         services.AddScoped<IEmailSender, SmtpEmailSender>();
 

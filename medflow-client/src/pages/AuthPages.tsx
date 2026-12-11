@@ -13,6 +13,7 @@ import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import toast from 'react-hot-toast'
 import { GoogleLogin } from '@react-oauth/google'
 import type { AuthResponse, LoginResult } from '@/types'
+import { strongPassword } from '@/utils/password'
 
 // ── Login ─────────────────────────────────────────────────────────────────────
 const loginSchema = z.object({
@@ -183,7 +184,7 @@ const registerSchema = z.object({
   lastName: z.string().min(1, 'validation.required'),
   email: z.string().email('validation.invalidEmail'),
   specialty: z.string().min(1, 'validation.required'),
-  password: z.string().min(8, 'validation.passwordMin').regex(/[A-Z]/, 'validation.passwordUpper'),
+  password: strongPassword,
   confirmPassword: z.string(),
 }).refine(d => d.password === d.confirmPassword, { message: 'validation.passwordMismatch', path: ['confirmPassword'] })
 type RegisterForm = z.infer<typeof registerSchema>
@@ -198,7 +199,9 @@ export function RegisterPage() {
     mutationFn: ({ confirmPassword, ...rest }: RegisterForm) => authApi.register(rest),
     onSuccess: (data) => { login(data.token, data.user, data.refreshToken); navigate('/') },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
-    onError: (err: any) => toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : t('auth.register.failed')),
+    onError: (err: any) => toast.error(
+      err?.response?.status === 429 ? t('errors.tooManyRequests')
+        : err?.response?.data?.errors?.[0] ?? t('auth.register.failed')),
   })
 
   // Google sign-in here can also hit an account that has two-step verification on
@@ -314,7 +317,7 @@ export function ForgotPasswordPage() {
 
 // ── Reset Password ────────────────────────────────────────────────────────────
 const resetSchema = z.object({
-  newPassword: z.string().min(8, 'validation.passwordMin').regex(/[A-Z]/, 'validation.passwordUpper').regex(/[0-9]/, 'validation.passwordDigit'),
+  newPassword: strongPassword,
   confirmPassword: z.string(),
 }).refine(d => d.newPassword === d.confirmPassword, { message: 'validation.passwordMismatch', path: ['confirmPassword'] })
 type ResetForm = z.infer<typeof resetSchema>
@@ -425,7 +428,7 @@ const staffInviteSchema = z.object({
   firstName: z.string().trim().min(1, 'validation.required').max(100),
   lastName: z.string().trim().min(1, 'validation.required').max(100),
   specialty: z.string().max(100).optional(),
-  newPassword: z.string().min(8, 'validation.passwordMin').regex(/[A-Z]/, 'validation.passwordUpper').regex(/[0-9]/, 'validation.passwordDigit'),
+  newPassword: strongPassword,
   confirmPassword: z.string(),
 }).refine(d => d.newPassword === d.confirmPassword, { message: 'validation.passwordMismatch', path: ['confirmPassword'] })
 type StaffInviteForm = z.infer<typeof staffInviteSchema>
