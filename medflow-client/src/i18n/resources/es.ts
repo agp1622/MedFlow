@@ -354,6 +354,18 @@ export const es = {
       subtitle: 'Escriba su correo y le enviaremos un enlace para restablecerla',
       submit: 'Enviar enlace',
     },
+    verify: {
+      title: 'Confirmando tu correo',
+      subtitle: 'Un momento mientras verificamos tu dirección',
+      invalidLink: 'Este enlace de verificación no es válido o ha caducado. Inicia sesión para pedir uno nuevo.',
+      checkTitle: 'Revisa tu correo',
+      checkSubtitle: 'Hemos enviado un enlace de confirmación a {{email}}',
+      checkHint: 'Abre el enlace de ese correo para activar tu cuenta. Puede tardar un minuto en llegar y a veces cae en spam.',
+      resend: 'Reenviar el correo',
+      resent: 'Si la cuenta está pendiente de verificar, te llega un enlace nuevo.',
+      resendFailed: 'No se pudo enviar el correo. Inténtalo de nuevo.',
+      back: 'Volver',
+    },
     reset: {
       title: 'Restablezca su contraseña',
       subtitle: 'Elija una nueva contraseña para su cuenta',

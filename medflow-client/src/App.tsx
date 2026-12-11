@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, AcceptInvitePage, AcceptStaffInvitePage, AuthShell } from '@/pages/AuthPages'
+import { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage, AcceptInvitePage, AcceptStaffInvitePage, AuthShell } from '@/pages/AuthPages'
 import { StaffPage } from '@/pages/StaffPage'
 import { SecurityPage } from '@/pages/SecurityPage'
 import { can, isStaffRole, type Permission } from '@/utils/permissions'
@@ -68,6 +68,7 @@ export default function App() {
       <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
       <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />
+      <Route path="/verify-email" element={<PublicRoute><VerifyEmailPage /></PublicRoute>} />
       <Route path="/reset-password" element={<PublicRoute><ResetPasswordPage /></PublicRoute>} />
 
       {/* Not wrapped in PublicRoute: opening an invitation link must work even if someone is signed in */}

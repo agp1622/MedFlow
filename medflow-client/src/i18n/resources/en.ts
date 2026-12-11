@@ -358,6 +358,18 @@ export const en: Optional<typeof es> = {
       subtitle: "Enter your email and we'll send you a reset link",
       submit: 'Send reset link',
     },
+    verify: {
+      title: 'Confirming your email',
+      subtitle: 'One moment while we verify your address',
+      invalidLink: 'This verification link is invalid or has expired. Sign in to request a new one.',
+      checkTitle: 'Check your email',
+      checkSubtitle: 'We sent a confirmation link to {{email}}',
+      checkHint: 'Open the link in that email to activate your account. It may take a minute to arrive, and it can land in spam.',
+      resend: 'Resend the email',
+      resent: 'If the account is awaiting verification, a new link is on its way.',
+      resendFailed: 'Could not send the email. Please try again.',
+      back: 'Back',
+    },
     reset: {
       title: 'Reset your password',
       subtitle: 'Choose a new password for your account',

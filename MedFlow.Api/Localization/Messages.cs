@@ -50,6 +50,28 @@ public static class Messages
         ["Auth.InvalidInvitation"] = ("Esta invitación no es válida o ha caducado.", "This invitation is invalid or has expired."),
         ["Auth.PasswordsMismatch"] = ("Las contraseñas no coinciden.", "Passwords do not match."),
         ["Auth.ValidEmailRequired"] = ("Se requiere un correo electrónico válido.", "A valid email is required."),
+        ["Auth.EmailNotVerified"] = (
+            "Confirma tu correo electrónico para entrar. Te hemos enviado un enlace de verificación.",
+            "Confirm your email address to sign in. We sent you a verification link."),
+        ["Auth.VerificationSent"] = (
+            "Te hemos enviado un enlace para confirmar tu correo electrónico.",
+            "We sent you a link to confirm your email address."),
+        ["Auth.VerificationRequested"] = (
+            "Si ese correo está registrado y pendiente de verificar, se ha enviado un nuevo enlace.",
+            "If that email is registered and awaiting verification, a new link has been sent."),
+        ["Auth.InvalidVerificationLink"] = (
+            "El enlace de verificación no es válido o ha caducado. Solicita uno nuevo.",
+            "The verification link is invalid or has expired. Request a new one."),
+        ["Email.Verify.Subject"] = ("Confirma tu correo en MedFlow", "Confirm your email for MedFlow"),
+        ["Email.Verify.Hello"] = ("Hola {0},", "Hello {0},"),
+        ["Email.Verify.Body"] = (
+            "Gracias por crear tu cuenta en <strong>MedFlow</strong>. Confirma tu correo electrónico para empezar:",
+            "Thanks for creating your <strong>MedFlow</strong> account. Confirm your email address to get started:"),
+        ["Email.Verify.Button"] = ("Confirmar mi correo", "Confirm my email"),
+        ["Email.Verify.Ignore"] = (
+            "Si no has creado esta cuenta, puedes ignorar este mensaje.",
+            "If you did not create this account, you can safely ignore this email."),
+        ["Email.Signature"] = ("— El equipo de MedFlow", "— The MedFlow team"),
         ["Auth.ResetRequested"] = (
             "Si ese correo está registrado, se ha enviado un enlace para restablecer la contraseña.",
             "If that email is registered, a password reset link has been sent."),
