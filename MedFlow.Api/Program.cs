@@ -64,6 +64,7 @@ builder.Services.AddAuthorization(options =>
                 .AddRequirements(new MedFlow.Api.Authorization.PermissionRequirement(permission)));
 });
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, MedFlow.Api.Authorization.PermissionAuthorizationHandler>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, MedFlow.Api.Authorization.TwoFactorRequiredResultHandler>();
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
     .ConfigureApiBehaviorOptions(options =>

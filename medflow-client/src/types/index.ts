@@ -33,7 +33,7 @@ export type ClinicRole = 'Owner' | 'Doctor' | 'Nurse' | 'Receptionist'
 export type UserRole = ClinicRole | 'Patient'
 
 // ── Clinic and staff ──────────────────────────────────────────────────────────
-export interface ClinicDto { id: number; name: string; role: ClinicRole; userId: string }
+export interface ClinicDto { id: number; name: string; role: ClinicRole; userId: string; requireTwoFactor?: boolean }
 export interface ClinicDoctorDto { userId: string; fullName: string; role: ClinicRole }
 export interface StaffMemberDto {
   id: number; userId: string; email: string; firstName: string; lastName: string

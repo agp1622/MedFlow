@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Trash2 } from 'lucide-react'
 import {
-  useClinic, useRenameClinic, useStaff, useStaffInvitations, useInviteStaff, useRevokeStaffInvitation,
+  useClinic, useRenameClinic, useSetRequireTwoFactor, useStaff, useStaffInvitations, useInviteStaff, useRevokeStaffInvitation,
   useChangeStaffRole, useSetStaffActive,
 } from '@/hooks/queries'
 import { useAuthStore } from '@/store/authStore'
@@ -38,6 +38,7 @@ export function StaffPage() {
   const changeRole = useChangeStaffRole()
   const setActive = useSetStaffActive()
   const rename = useRenameClinic()
+  const setTwoFactor = useSetRequireTwoFactor()
 
   const inviteForm = useForm<InviteForm>({ resolver: zodResolver(inviteSchema), defaultValues: { role: 'Nurse' } })
   const clinicForm = useForm<ClinicForm>({ resolver: zodResolver(clinicSchema), values: { name: clinic?.name ?? '' } })
@@ -57,6 +58,15 @@ export function StaffPage() {
             </div>
             <button type="submit" className="btn-secondary" disabled={rename.isPending} aria-busy={rename.isPending}>{t('clinic.save')}</button>
           </form>
+          <label className="mt-4 flex items-start gap-3 text-sm text-gray-700">
+            <input type="checkbox" className="mt-0.5" checked={!!clinic?.requireTwoFactor}
+              disabled={setTwoFactor.isPending} aria-busy={setTwoFactor.isPending}
+              onChange={e => setTwoFactor.mutate(e.target.checked)} />
+            <span>
+              <span className="font-medium text-gray-900">{t('clinic.requireTwoFactor')}</span>
+              <span className="block text-xs text-gray-500">{t('clinic.requireTwoFactorHint')}</span>
+            </span>
+          </label>
         </section>
 
         <section className="card p-5">

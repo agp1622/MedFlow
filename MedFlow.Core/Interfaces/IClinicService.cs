@@ -17,6 +17,7 @@ public interface IClinicService
 
     Task<ClinicDto?> GetClinicAsync(ClinicScope scope);
     Task<ClinicDto?> RenameAsync(ClinicScope scope, string name);
+    Task<ClinicDto?> SetRequireTwoFactorAsync(ClinicScope scope, bool required);
     /// <summary>Active Owners and Doctors of the clinic that have a doctor profile (can be a treating doctor).</summary>
     Task<IReadOnlyList<ClinicDoctorDto>> GetDoctorsAsync(ClinicScope scope);
     /// <summary>

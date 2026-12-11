@@ -61,6 +61,7 @@ export const en: Optional<typeof es> = {
     close: 'Close navigation',
   },
   security: {
+    requiredBanner: 'Your clinic requires two-step verification. Set it up below to keep using MedFlow.',
     sessionsTitle: 'Signed-in devices',
     sessionsHint: 'Sign out of MedFlow on every device, including this one. Use it if you lost a device or shared your login.',
     signOutEverywhere: 'Sign out everywhere',
@@ -117,6 +118,10 @@ export const en: Optional<typeof es> = {
     Receptionist: 'Appointments, demographics, intake forms and invoices; no clinical data.',
   },
   clinic: {
+    requireTwoFactor: 'Require two-step verification for all staff',
+    requireTwoFactorHint: 'Staff without it can only open the Security page until they set it up. You need it on your own account first.',
+    twoFactorOn: 'Two-step verification is now required for your clinic.',
+    twoFactorOff: 'Two-step verification is no longer required.',
     renamed: 'Clinic renamed.',
     nameLabel: 'Clinic name',
     save: 'Save name',

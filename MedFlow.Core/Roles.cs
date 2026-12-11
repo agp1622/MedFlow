@@ -104,7 +104,7 @@ public static class PermissionMatrix
 /// Who is asking and for which clinic. Produced only by the central authorization handler from the database
 /// (never from the token or a request body) and passed to repositories, which filter every query by it.
 /// </summary>
-public sealed record ClinicScope(int ClinicId, string UserId, ClinicRole Role)
+public sealed record ClinicScope(int ClinicId, string UserId, ClinicRole Role, bool RequireTwoFactor = false)
 {
     public bool Has(Permission permission) => PermissionMatrix.Has(Role, permission);
 
