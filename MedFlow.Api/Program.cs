@@ -208,6 +208,10 @@ builder.Services.AddSingleton<MedFlow.Api.Services.IGoogleIdTokenValidator, MedF
 builder.Services.AddScoped<MedFlow.Api.Services.BookingConfirmationService>();
 builder.Services.AddScoped<MedFlow.Api.Services.IRefreshTokenService, MedFlow.Api.Services.RefreshTokenService>();
 builder.Services.AddSingleton<MedFlow.Api.Services.IAttachmentStorage, MedFlow.Api.Services.LocalAttachmentStorage>();
+builder.Services.AddSingleton<MedFlow.Api.Services.BackgroundJobMonitor>();
+builder.Services.AddHealthChecks()
+    .AddCheck<MedFlow.Api.Services.DatabaseHealthCheck>("database", tags: new[] { "ready" })
+    .AddCheck<MedFlow.Api.Services.BackgroundJobsHealthCheck>("background-jobs", tags: new[] { "ready" });
 builder.Services.AddHostedService<MedFlow.Api.Services.ReminderBackgroundService>();
 builder.Services.AddHostedService<MedFlow.Api.Services.StatusMaintenanceBackgroundService>();
 
@@ -243,6 +247,18 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<ErrorHandlingMiddleware>();
+// /health: is the process up (liveness). /health/ready: database and background jobs (readiness). Both are public
+// and return only check names and states, never exception text or data.
+app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false,
+    ResponseWriter = MedFlow.Api.Services.HealthResponse.WriteAsync
+});
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = c => c.Tags.Contains("ready"),
+    ResponseWriter = MedFlow.Api.Services.HealthResponse.WriteAsync
+});
 app.MapControllers();
 
 app.Run();

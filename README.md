@@ -281,6 +281,12 @@ Azure DevOps Pipeline
 
 ---
 
+## Health checks
+
+- `GET /health` answers 200 while the process is up (use it for liveness and simple uptime pings).
+- `GET /health/ready` checks the database (503 when unreachable) and the background jobs, reminders and status maintenance (state `Degraded` with 200 when a job failed on its last pass or has not finished one for three intervals). The response lists only check names and states.
+- Point Azure's health check and uptime monitoring at these; alert on `Degraded` and on 503.
+
 ## Security Checklist
 - [ ] Replace `Jwt:Key` with a cryptographically secure 64-char key in production
 - [ ] Store secrets in Azure Key Vault (not appsettings)
