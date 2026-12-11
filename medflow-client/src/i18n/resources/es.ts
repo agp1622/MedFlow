@@ -57,6 +57,7 @@ export const es = {
     close: 'Cerrar navegación',
   },
   security: {
+    requiredBanner: 'Su clínica exige la verificación en dos pasos. Configúrela a continuación para seguir usando MedFlow.',
     sessionsTitle: 'Dispositivos con sesión iniciada',
     sessionsHint: 'Cierre la sesión de MedFlow en todos los dispositivos, incluido este. Úselo si perdió un dispositivo o compartió su acceso.',
     signOutEverywhere: 'Cerrar sesión en todas partes',
@@ -113,6 +114,10 @@ export const es = {
     Receptionist: 'Citas, datos demográficos, formularios de ingreso y facturas; sin datos clínicos.',
   },
   clinic: {
+    requireTwoFactor: 'Exigir verificación en dos pasos a todo el personal',
+    requireTwoFactorHint: 'Quien no la tenga solo podrá abrir la página de Seguridad hasta configurarla. Primero debe activarla en su propia cuenta.',
+    twoFactorOn: 'Ahora se exige la verificación en dos pasos en su clínica.',
+    twoFactorOff: 'Ya no se exige la verificación en dos pasos.',
     renamed: 'Clínica renombrada.',
     nameLabel: 'Nombre de la clínica',
     save: 'Guardar nombre',

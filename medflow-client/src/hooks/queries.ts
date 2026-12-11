@@ -568,6 +568,19 @@ export const useClinic = (enabled = true) =>
 export const useClinicDoctors = (enabled = true) =>
   useQuery({ queryKey: ['clinic', 'doctors'], queryFn: clinicApi.doctors, enabled, staleTime: 60_000 })
 
+export const useSetRequireTwoFactor = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (required: boolean) => clinicApi.setRequireTwoFactor(required),
+    onSuccess: (clinic) => {
+      qc.invalidateQueries({ queryKey: ['clinic'] })
+      toast.success(i18n.t(clinic.requireTwoFactor ? 'clinic.twoFactorOn' : 'clinic.twoFactorOff'))
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
+    onError: (err: any) => toast.error(err?.response?.data?.errors?.[0] ?? i18n.t('errors.generic')),
+  })
+}
+
 export const useRenameClinic = () => {
   const qc = useQueryClient()
   return useMutation({

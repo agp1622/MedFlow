@@ -56,6 +56,7 @@ export const twoFactorApi = {
 export const clinicApi = {
   get:     () => api.get<ClinicDto>('/clinic').then(r => r.data),
   rename:  (name: string) => api.put<ClinicDto>('/clinic', { name }).then(r => r.data),
+  setRequireTwoFactor: (requireTwoFactor: boolean) => api.put<ClinicDto>('/clinic/security', { requireTwoFactor }).then(r => r.data),
   doctors: () => api.get<ClinicDoctorDto[]>('/clinic/doctors').then(r => r.data),
 }
 

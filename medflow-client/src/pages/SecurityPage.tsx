@@ -30,6 +30,7 @@ export function SecurityPage() {
   const { t } = useTranslation()
   const { data: status, isLoading } = useTwoFactorStatus()
   const navigate = useNavigate()
+  const required = new URLSearchParams(window.location.search).has('required')
   const logout = useAuthStore(s => s.logout)
   const [signingOut, setSigningOut] = useState(false)
   const signOutEverywhere = async () => {
@@ -73,6 +74,12 @@ export function SecurityPage() {
     <>
       <PageHeader title={t('security.title')} subtitle={t('security.subtitle')} />
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
+        {required && !status.enabled && (
+          <div role="alert" className="card border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            {t('security.requiredBanner')}
+          </div>
+        )}
+
         {codes && <RecoveryCodesPanel codes={codes} onDone={() => setCodes(null)} />}
 
         <section className="card p-5 space-y-3">

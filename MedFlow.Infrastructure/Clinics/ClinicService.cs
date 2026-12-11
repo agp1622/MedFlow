@@ -26,7 +26,7 @@ public class ClinicService : IClinicService
     public async Task<ClinicScope?> ResolveScopeAsync(string userId)
     {
         var m = await ActiveMembership(userId).FirstOrDefaultAsync();
-        return m == null ? null : new ClinicScope(m.ClinicId, userId, m.Role);
+        return m == null ? null : new ClinicScope(m.ClinicId, userId, m.Role, m.RequireTwoFactor);
     }
 
     public async Task<ClinicMembershipInfo?> GetMembershipAsync(string userId)
@@ -39,9 +39,9 @@ public class ClinicService : IClinicService
         from m in _db.ClinicMembers.AsNoTracking()
         join c in _db.Clinics.AsNoTracking() on m.ClinicId equals c.Id
         where m.UserId == userId && m.IsActive && !m.IsDeleted && !c.IsDeleted
-        select new MembershipRow(m.ClinicId, c.Name, m.Role);
+        select new MembershipRow(m.ClinicId, c.Name, m.Role, c.RequireTwoFactor);
 
-    private sealed record MembershipRow(int ClinicId, string ClinicName, ClinicRole Role);
+    private sealed record MembershipRow(int ClinicId, string ClinicName, ClinicRole Role, bool RequireTwoFactor);
 
     public async Task<ClinicScope> ProvisionOwnerAsync(string userId, string displayName)
     {
@@ -58,7 +58,7 @@ public class ClinicService : IClinicService
     public async Task<ClinicDto?> GetClinicAsync(ClinicScope scope)
     {
         var c = await _db.Clinics.AsNoTracking().FirstOrDefaultAsync(x => x.Id == scope.ClinicId && !x.IsDeleted);
-        return c == null ? null : new ClinicDto(c.Id, c.Name, scope.Role.ToString(), scope.UserId);
+        return c == null ? null : new ClinicDto(c.Id, c.Name, scope.Role.ToString(), scope.UserId, c.RequireTwoFactor);
     }
 
     public async Task<ClinicDto?> RenameAsync(ClinicScope scope, string name)
@@ -67,7 +67,16 @@ public class ClinicService : IClinicService
         if (clinic == null) return null;
         clinic.Name = name.Trim();
         await _db.SaveChangesAsync();
-        return new ClinicDto(clinic.Id, clinic.Name, scope.Role.ToString(), scope.UserId);
+        return new ClinicDto(clinic.Id, clinic.Name, scope.Role.ToString(), scope.UserId, clinic.RequireTwoFactor);
+    }
+
+    public async Task<ClinicDto?> SetRequireTwoFactorAsync(ClinicScope scope, bool required)
+    {
+        var clinic = await _db.Clinics.FirstOrDefaultAsync(x => x.Id == scope.ClinicId && !x.IsDeleted);
+        if (clinic == null) return null;
+        clinic.RequireTwoFactor = required;
+        await _db.SaveChangesAsync();
+        return new ClinicDto(clinic.Id, clinic.Name, scope.Role.ToString(), scope.UserId, clinic.RequireTwoFactor);
     }
 
     public async Task<IReadOnlyList<ClinicDoctorDto>> GetDoctorsAsync(ClinicScope scope)

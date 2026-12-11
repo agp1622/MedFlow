@@ -348,7 +348,8 @@ public enum WaitlistAddOutcome { Added, PatientNotFound, NotActive, AlreadyWaiti
 public enum WaitlistClaimOutcome { Claimed, Invalid, SlotUnavailable }
 
 // ── Clinic and staff ──────────────────────────────────────────────────────────
-public record ClinicDto(int Id, string Name, string Role, string UserId);
+public record ClinicDto(int Id, string Name, string Role, string UserId, bool RequireTwoFactor = false);
+public record SetClinicSecurityRequest(bool RequireTwoFactor);
 public record ClinicDoctorDto(string UserId, string FullName, string Role);
 public record RenameClinicRequest([Required, StringLength(200, MinimumLength = 1)] string Name);
 public record StaffMemberDto(int Id, string UserId, string Email, string FirstName, string LastName,

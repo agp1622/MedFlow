@@ -11,6 +11,8 @@ public class Clinic : BaseEntity
     public string Name { get; set; } = string.Empty;
     /// <summary>Concurrency token rotated on every membership change so concurrent last-owner changes collide.</summary>
     public Guid Stamp { get; set; } = Guid.NewGuid();
+    /// <summary>When true every staff member must have two-step verification turned on to use the app.</summary>
+    public bool RequireTwoFactor { get; set; }
 }
 
 /// <summary>One user's membership of one clinic (a user belongs to at most one clinic). Deactivated members keep their row.</summary>

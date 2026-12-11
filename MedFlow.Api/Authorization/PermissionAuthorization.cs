@@ -2,6 +2,7 @@ using System.Security.Claims;
 using MedFlow.Core;
 using MedFlow.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MedFlow.Api.Authorization;
@@ -23,6 +24,13 @@ public sealed class HasPermissionAttribute : AuthorizeAttribute
     }
 }
 
+/// <summary>
+/// Marks an endpoint that stays reachable for a staff member whose clinic requires two-step verification but who has
+/// not turned it on yet: just what is needed to learn that and to set it up.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public sealed class AllowWithoutTwoFactorAttribute : Attribute { }
+
 public sealed class PermissionRequirement : IAuthorizationRequirement
 {
     public Permission Permission { get; }
@@ -36,8 +44,11 @@ public sealed class PermissionRequirement : IAuthorizationRequirement
 /// </summary>
 public sealed class PermissionAuthorizationHandler : AuthorizationHandler<PermissionRequirement>
 {
+    public const string TwoFactorRequiredReason = "two_factor_required";
+
     private readonly IClinicService _clinics;
-    public PermissionAuthorizationHandler(IClinicService clinics) => _clinics = clinics;
+    private readonly ITwoFactorService _twoFactor;
+    public PermissionAuthorizationHandler(IClinicService clinics, ITwoFactorService twoFactor) { _clinics = clinics; _twoFactor = twoFactor; }
 
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, PermissionRequirement requirement)
     {
@@ -52,8 +63,39 @@ public sealed class PermissionAuthorizationHandler : AuthorizationHandler<Permis
         if (scope == null || scope.UserId != userId) return; // no active membership: fail closed
         if (!scope.Has(requirement.Permission)) return;
 
+        // The clinic requires two-step verification: staff without it can only reach the setup endpoints
+        if (scope.RequireTwoFactor
+            && http?.GetEndpoint()?.Metadata.GetMetadata<AllowWithoutTwoFactorAttribute>() == null
+            && !await _twoFactor.IsEnabledAsync(userId))
+        {
+            context.Fail(new AuthorizationFailureReason(this, TwoFactorRequiredReason));
+            return;
+        }
+
         if (http != null) http.Items[ClinicScopeExtensions.ItemKey] = scope;
         context.Succeed(requirement);
+    }
+}
+
+/// <summary>Turns the "clinic requires two-step verification" refusal into a 403 the client can recognize.</summary>
+public sealed class TwoFactorRequiredResultHandler : IAuthorizationMiddlewareResultHandler
+{
+    private readonly AuthorizationMiddlewareResultHandler _default = new();
+
+    public async Task HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult authorizeResult)
+    {
+        if (authorizeResult.Forbidden &&
+            authorizeResult.AuthorizationFailure?.FailureReasons.Any(r => r.Message == PermissionAuthorizationHandler.TwoFactorRequiredReason) == true)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(new
+            {
+                code = PermissionAuthorizationHandler.TwoFactorRequiredReason,
+                error = Localization.Localizer.Get(context, "Auth.TwoFactorRequired")
+            });
+            return;
+        }
+        await _default.HandleAsync(next, context, policy, authorizeResult);
     }
 }
 

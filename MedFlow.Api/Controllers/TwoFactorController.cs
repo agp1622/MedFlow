@@ -17,6 +17,7 @@ namespace MedFlow.Api.Controllers;
 [ApiController]
 [Route("api/account/2fa")]
 [Authorize]
+[AllowWithoutTwoFactor]
 [HasPermission(Permission.ClinicRead)] // every active staff member holds it; deactivated users and patients are refused centrally
 public class TwoFactorController : ControllerBase
 {

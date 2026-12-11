@@ -52,6 +52,9 @@ api.interceptors.response.use(
       localStorage.removeItem('medflow_refresh')
       localStorage.removeItem('medflow_user')
       window.location.href = '/login'
+    } else if (err.response?.status === 403 && err.response?.data?.code === 'two_factor_required') {
+      // The clinic requires two-step verification and this account has not set it up: only Security is usable
+      if (!window.location.pathname.startsWith('/security')) window.location.href = '/security?required=1'
     } else if (err.response?.status >= 500) {
       toast.error(i18n.t('errors.server'))
     }
