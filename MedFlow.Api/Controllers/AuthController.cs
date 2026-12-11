@@ -31,12 +31,13 @@ public class AuthController : ControllerBase
     private readonly ILogger<AuthController> _logger;
     private readonly ITwoFactorService _twoFactor;
     private readonly IGoogleIdTokenValidator _google;
+    private readonly IRefreshTokenService _refreshTokens;
 
     public AuthController(UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole> roleManager, IPortalInvitationRepository invitations, IClinicService clinics,
         SignInManager<ApplicationUser> signInManager,
         IConfiguration config, AppDbContext db,
-        IEmailSender emailSender, ILogger<AuthController> logger, ITwoFactorService twoFactor, IGoogleIdTokenValidator google)
+        IEmailSender emailSender, ILogger<AuthController> logger, ITwoFactorService twoFactor, IGoogleIdTokenValidator google, IRefreshTokenService refreshTokens)
     {
         _userManager = userManager;
         _roleManager = roleManager;
@@ -49,6 +50,7 @@ public class AuthController : ControllerBase
         _logger = logger;
         _twoFactor = twoFactor;
         _google = google;
+        _refreshTokens = refreshTokens;
     }
 
     private async Task AddToRoleAsync(ApplicationUser user, string role)
@@ -58,7 +60,8 @@ public class AuthController : ControllerBase
         await _userManager.AddToRoleAsync(user, role);
     }
 
-    private async Task<AuthResponse> BuildAuthResponseAsync(ApplicationUser user)
+    /// <param name="refreshToken">A token already issued for this sign-in (refresh); otherwise a new sign-in starts.</param>
+    private async Task<AuthResponse> BuildAuthResponseAsync(ApplicationUser user, string? refreshToken = null)
     {
         // Staff roles come from the clinic membership (the token role is for display only; authorization re-reads the
         // membership on every request). A user without an active membership gets no role and therefore no access.
@@ -72,9 +75,44 @@ public class AuthController : ControllerBase
             role = membership?.Role.ToString() ?? string.Empty;
         }
         var token = user.GenerateToken(_config, role.Length == 0 ? Array.Empty<string>() : new[] { role });
-        return new AuthResponse(token, Guid.NewGuid().ToString(), DateTime.UtcNow.AddHours(1),
+        refreshToken ??= await _refreshTokens.IssueAsync(user.Id);
+        var expiryMinutes = int.Parse(_config["Jwt:ExpiryMinutes"] ?? "60");
+        return new AuthResponse(token, refreshToken, DateTime.UtcNow.AddMinutes(expiryMinutes),
             new UserDto(user.Id, user.Email!, user.FirstName, user.LastName, user.Specialty, role,
                 membership?.ClinicId, membership?.ClinicName));
+    }
+
+    /// <summary>Exchanges a refresh token for a new access token and a new refresh token (the old one stops working).</summary>
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh([FromBody] RefreshRequest req)
+    {
+        var result = await _refreshTokens.RotateAsync(req.RefreshToken);
+        if (result.Outcome != RefreshOutcome.Ok) return Unauthorized(new { error = this.T("Auth.InvalidRefreshToken") });
+
+        var user = await _userManager.FindByIdAsync(result.UserId!);
+        if (user == null || await _userManager.IsLockedOutAsync(user))
+        {
+            await _refreshTokens.RevokeFamilyOfAsync(result.NewToken!);
+            return Unauthorized(new { error = this.T("Auth.InvalidRefreshToken") });
+        }
+        return Ok(await BuildAuthResponseAsync(user, result.NewToken));
+    }
+
+    /// <summary>Signs out this device. Always succeeds so the client can clear its session either way.</summary>
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout([FromBody] RefreshRequest req)
+    {
+        await _refreshTokens.RevokeFamilyOfAsync(req.RefreshToken);
+        return NoContent();
+    }
+
+    /// <summary>Signs the caller out of every device. Access tokens already issued expire on their own within minutes.</summary>
+    [HttpPost("logout-all")]
+    [Microsoft.AspNetCore.Authorization.Authorize]
+    public async Task<IActionResult> LogoutAll()
+    {
+        await _refreshTokens.RevokeAllAsync(User.GetUserId());
+        return NoContent();
     }
 
     [HttpPost("register")]
@@ -402,6 +440,8 @@ public class AuthController : ControllerBase
 
         await _userManager.SetLockoutEndDateAsync(user, null);
         await _userManager.ResetAccessFailedCountAsync(user);
+        // A reset means the old password may be compromised: every session must sign in again
+        await _refreshTokens.RevokeAllAsync(user.Id);
         _logger.LogInformation("Password reset completed for user {UserId}", user.Id);
 
         return Ok(new { message = this.T("Auth.PasswordReset") });

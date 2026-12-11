@@ -5,7 +5,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import QRCode from 'qrcode'
 import toast from 'react-hot-toast'
-import { Copy, Download, ShieldCheck } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Copy, Download, LogOut, ShieldCheck } from 'lucide-react'
+import { authApi } from '@/api/services'
+import { useAuthStore } from '@/store/authStore'
 import {
   useTwoFactorStatus, useTwoFactorSetup, useEnableTwoFactor, useRegenerateRecoveryCodes, useDisableTwoFactor,
 } from '@/hooks/queries'
@@ -26,6 +29,20 @@ type SensitiveForm = z.infer<typeof sensitiveSchema>
 export function SecurityPage() {
   const { t } = useTranslation()
   const { data: status, isLoading } = useTwoFactorStatus()
+  const navigate = useNavigate()
+  const logout = useAuthStore(s => s.logout)
+  const [signingOut, setSigningOut] = useState(false)
+  const signOutEverywhere = async () => {
+    setSigningOut(true)
+    try {
+      await authApi.logoutAll()
+      logout()
+      navigate('/login')
+    } catch {
+      toast.error(t('errors.generic'))
+      setSigningOut(false)
+    }
+  }
   const [setup, setSetup] = useState<TwoFactorSetup | null>(null)
   // Recovery codes live only in this component's state: they are shown once and never stored
   const [codes, setCodes] = useState<string[] | null>(null)
@@ -57,6 +74,19 @@ export function SecurityPage() {
       <PageHeader title={t('security.title')} subtitle={t('security.subtitle')} />
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
         {codes && <RecoveryCodesPanel codes={codes} onDone={() => setCodes(null)} />}
+
+        <section className="card p-5 space-y-3">
+          <div className="flex items-start gap-3">
+            <LogOut className="text-gray-400" size={22} />
+            <div className="min-w-0">
+              <h2 className="font-semibold text-gray-900">{t('security.sessionsTitle')}</h2>
+              <p className="text-sm text-gray-500 mt-0.5">{t('security.sessionsHint')}</p>
+            </div>
+          </div>
+          <button type="button" className="btn-secondary" disabled={signingOut} aria-busy={signingOut} onClick={signOutEverywhere}>
+            {signingOut ? <Spinner className="w-4 h-4" /> : t('security.signOutEverywhere')}
+          </button>
+        </section>
 
         <section className="card p-5 space-y-4">
           <div className="flex items-start gap-3">

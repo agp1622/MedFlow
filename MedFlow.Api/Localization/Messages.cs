@@ -112,6 +112,7 @@ public static class Messages
         ["Intake.Field.Signature"] = ("La firma", "Signature"),
 
         // Patient insurance
+        ["Auth.InvalidRefreshToken"] = ("La sesión ha caducado. Inicie sesión de nuevo.", "Your session has expired. Please sign in again."),
         ["Appointment.PastDate"] = ("La cita no puede programarse en el pasado.", "An appointment cannot be scheduled in the past."),
         ["Appointment.InvalidTransition"] = ("No se puede cambiar una cita de {0} a {1}.", "An appointment cannot change from {0} to {1}."),
         ["Prescription.IssuedInFuture"] = ("La fecha de emisión no puede estar en el futuro.", "The issue date cannot be in the future."),

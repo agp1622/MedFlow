@@ -61,6 +61,9 @@ export const en: Optional<typeof es> = {
     close: 'Close navigation',
   },
   security: {
+    sessionsTitle: 'Signed-in devices',
+    sessionsHint: 'Sign out of MedFlow on every device, including this one. Use it if you lost a device or shared your login.',
+    signOutEverywhere: 'Sign out everywhere',
     title: 'Security',
     subtitle: 'Protect your account with two-step verification',
     twoFactorTitle: 'Two-step verification',

@@ -42,7 +42,7 @@ export function LoginPage() {
       setChallenge(null)
       return
     }
-    login(data.token, data.user)
+    login(data.token, data.user, data.refreshToken)
     navigate('/')
   }
   const handleResult = (data: LoginResult) => {
@@ -196,7 +196,7 @@ export function RegisterPage() {
 
   const mutation = useMutation({
     mutationFn: ({ confirmPassword, ...rest }: RegisterForm) => authApi.register(rest),
-    onSuccess: (data) => { login(data.token, data.user); navigate('/') },
+    onSuccess: (data) => { login(data.token, data.user, data.refreshToken); navigate('/') },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
     onError: (err: any) => toast.error(err?.response?.status === 429 ? t('errors.tooManyRequests') : t('auth.register.failed')),
   })
@@ -207,14 +207,14 @@ export function RegisterPage() {
     mutationFn: authApi.googleLogin,
     onSuccess: (data) => {
       if ('twoFactorRequired' in data) { setChallenge(data.challengeToken); return }
-      login(data.token, data.user); navigate('/')
+      login(data.token, data.user, data.refreshToken); navigate('/')
     },
     onError: () => toast.error(t('auth.googleFailed')),
   })
 
   if (challenge) {
     return <TwoFactorStep challenge={challenge} onBack={() => setChallenge(null)}
-      onSuccess={data => { login(data.token, data.user); navigate('/') }} />
+      onSuccess={data => { login(data.token, data.user, data.refreshToken); navigate('/') }} />
   }
 
   return (
@@ -383,7 +383,7 @@ export function AcceptInvitePage() {
 
   const mutation = useMutation({
     mutationFn: (d: ResetForm) => authApi.acceptInvitation({ token, email, password: d.newPassword, confirmPassword: d.confirmPassword }),
-    onSuccess: (data) => { login(data.token, data.user); navigate('/portal') },
+    onSuccess: (data) => { login(data.token, data.user, data.refreshToken); navigate('/portal') },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here; narrowing would change call signatures
     onError: (err: any) => {
       const data = err?.response?.data
@@ -445,7 +445,7 @@ export function AcceptStaffInvitePage() {
       token, email, password: d.newPassword, confirmPassword: d.confirmPassword,
       firstName: d.firstName, lastName: d.lastName, specialty: d.specialty || undefined,
     }),
-    onSuccess: (data) => { login(data.token, data.user); navigate('/') },
+    onSuccess: (data) => { login(data.token, data.user, data.refreshToken); navigate('/') },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here; narrowing would change call signatures
     onError: (err: any) => {
       const data = err?.response?.data

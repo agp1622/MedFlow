@@ -16,14 +16,40 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Handle 401 globally
+// One refresh at a time: requests that fail together wait for the same new token
+let refreshing: Promise<boolean> | null = null
+function refreshSession(): Promise<boolean> {
+  refreshing ??= (async () => {
+    const refreshToken = localStorage.getItem('medflow_refresh')
+    if (!refreshToken) return false
+    try {
+      // Plain axios on purpose: this call must not go through the interceptors below
+      const { data } = await axios.post('/api/auth/refresh', { refreshToken })
+      localStorage.setItem('medflow_token', data.token)
+      localStorage.setItem('medflow_refresh', data.refreshToken)
+      return true
+    } catch {
+      return false
+    } finally {
+      refreshing = null
+    }
+  })()
+  return refreshing
+}
+
+// Expired access token: renew it once and repeat the request; if that fails the session is over
 api.interceptors.response.use(
   (res) => res,
-  (err) => {
+  async (err) => {
     // A 401 from the auth endpoints means bad credentials, not an expired session: let the caller show its message
     const isAuthCall = String(err.config?.url ?? '').startsWith('/auth/')
     if (err.response?.status === 401 && !isAuthCall) {
+      if (!err.config._retried && await refreshSession()) {
+        err.config._retried = true
+        return api(err.config)
+      }
       localStorage.removeItem('medflow_token')
+      localStorage.removeItem('medflow_refresh')
       localStorage.removeItem('medflow_user')
       window.location.href = '/login'
     } else if (err.response?.status >= 500) {

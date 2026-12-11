@@ -32,3 +32,17 @@ public class StaffInvitation : BaseEntity
     public DateTime? UsedAt { get; set; }                 // set on acceptance, supersede or revoke
     public string InvitedByUserId { get; set; } = string.Empty;
 }
+
+/// <summary>
+/// A refresh token. Only its SHA-256 hash is stored. Tokens rotate on every use and belong to a family (one sign-in);
+/// presenting an already-used token revokes the whole family.
+/// </summary>
+public class RefreshToken : BaseEntity
+{
+    public string UserId { get; set; } = string.Empty;
+    public string TokenHash { get; set; } = string.Empty;
+    public Guid FamilyId { get; set; }
+    public DateTime ExpiresAt { get; set; }
+    public DateTime? RevokedAt { get; set; }
+    public bool Rotated { get; set; }   // revoked because it was exchanged for a new token (as opposed to a logout)
+}

@@ -43,6 +43,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Clinic> Clinics => Set<Clinic>();
     public DbSet<ClinicMember> ClinicMembers => Set<ClinicMember>();
     public DbSet<StaffInvitation> StaffInvitations => Set<StaffInvitation>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -369,6 +370,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.Property(m => m.UserId).HasMaxLength(450).IsRequired();
             e.Property(m => m.Role).HasConversion<string>().HasMaxLength(20);
             e.HasOne<Clinic>().WithMany().HasForeignKey(m => m.ClinicId).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Entity<RefreshToken>(e =>
+        {
+            e.HasIndex(t => t.TokenHash).IsUnique();
+            e.HasIndex(t => t.UserId);
+            e.HasIndex(t => t.FamilyId);
+            e.Property(t => t.UserId).HasMaxLength(450).IsRequired();
+            e.Property(t => t.TokenHash).HasMaxLength(64).IsRequired();
         });
         builder.Entity<StaffInvitation>(e =>
         {

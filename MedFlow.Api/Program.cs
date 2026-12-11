@@ -205,6 +205,7 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddSingleton<MedFlow.Api.Services.IGoogleIdTokenValidator, MedFlow.Api.Services.GoogleIdTokenValidator>();
 builder.Services.AddScoped<MedFlow.Api.Services.BookingConfirmationService>();
+builder.Services.AddScoped<MedFlow.Api.Services.IRefreshTokenService, MedFlow.Api.Services.RefreshTokenService>();
 builder.Services.AddSingleton<MedFlow.Api.Services.IAttachmentStorage, MedFlow.Api.Services.LocalAttachmentStorage>();
 builder.Services.AddHostedService<MedFlow.Api.Services.ReminderBackgroundService>();
 builder.Services.AddHostedService<MedFlow.Api.Services.StatusMaintenanceBackgroundService>();
