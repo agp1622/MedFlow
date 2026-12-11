@@ -69,6 +69,7 @@ public class TestApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("RateLimiting__WaitlistOfferPermitLimit", "1000");
         Environment.SetEnvironmentVariable("RateLimiting__TwoFactorPermitLimit", "1000");
         Environment.SetEnvironmentVariable("RateLimiting__AuthLoginPermitLimit", "1000");
+        Environment.SetEnvironmentVariable("Security__BreachedPasswordCheck", "false"); // no network calls in tests
         // Test uploads go to a temp folder that is removed when the test run ends
         Environment.SetEnvironmentVariable("Storage__AttachmentsPath", UploadsRoot);
         AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { if (Directory.Exists(UploadsRoot)) Directory.Delete(UploadsRoot, true); } catch { /* best effort */ } };

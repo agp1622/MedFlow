@@ -50,7 +50,7 @@ public static class LocalizationExtensions
         Localizer.Get(controller.HttpContext, key, args);
 
     /// <summary>Localized descriptions for Identity failures; unknown codes get a generic localized message.</summary>
-    public static IEnumerable<string> IdentityMessages(this ControllerBase controller, IdentityResult result, int requiredPasswordLength = 8) =>
+    public static IEnumerable<string> IdentityMessages(this ControllerBase controller, IdentityResult result, int requiredPasswordLength = MedFlow.Infrastructure.Identity.PasswordPolicy.MinimumLength) =>
         result.Errors.Select(e => e.Code switch
         {
             nameof(IdentityErrorDescriber.PasswordTooShort) => controller.T("Identity.PasswordTooShort", requiredPasswordLength),
@@ -59,6 +59,9 @@ public static class LocalizationExtensions
             nameof(IdentityErrorDescriber.PasswordRequiresLower) => controller.T("Identity.PasswordRequiresLower"),
             nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) => controller.T("Identity.PasswordRequiresNonAlphanumeric"),
             nameof(IdentityErrorDescriber.PasswordRequiresUniqueChars) => controller.T("Identity.PasswordRequiresUniqueChars"),
+            MedFlow.Infrastructure.Identity.StrongPasswordValidator.CommonCode => controller.T("Identity.PasswordCommon"),
+            MedFlow.Infrastructure.Identity.StrongPasswordValidator.PersonalCode => controller.T("Identity.PasswordPersonal"),
+            MedFlow.Infrastructure.Identity.StrongPasswordValidator.BreachedCode => controller.T("Identity.PasswordBreached"),
             nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName) => controller.T("Identity.DuplicateEmail"),
             nameof(IdentityErrorDescriber.InvalidEmail) or nameof(IdentityErrorDescriber.InvalidUserName) => controller.T("Identity.InvalidEmail"),
             _ => controller.T("Identity.Default"),
