@@ -27,7 +27,7 @@ services:
       Jwt__Key: "${JWT_KEY:?Set JWT_KEY in .env (32+ chars)}"
       Jwt__Issuer: "MedFlowApi"
       Jwt__Audience: "MedFlowClient"
-      Jwt__ExpiryMinutes: "60"
+      Jwt__ExpiryMinutes: "15"
       ASPNETCORE_ENVIRONMENT: "Development"
       SeedUser__Email: "${SEED_USER_EMAIL:-}"
       SeedUser__Password: "${SEED_USER_PASSWORD:-}"

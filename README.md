@@ -71,7 +71,8 @@ npm run dev
 | `Jwt:Key` | **Secret key — must be 32+ chars in production** |
 | `Jwt:Issuer` | Token issuer (default: `MedFlowApi`) |
 | `Jwt:Audience` | Token audience (default: `MedFlowClient`) |
-| `Jwt:ExpiryMinutes` | Token lifetime in minutes |
+| `Jwt:ExpiryMinutes` | Access token lifetime in minutes (default 15; the client renews it with the refresh token) |
+| `Jwt:RefreshExpiryDays` | Refresh token lifetime in days (default 7); tokens rotate on every use and can be revoked |
 | `AllowedOrigins` | CORS allowed origins array (the first entry is used for links in emails). Outside Development the API refuses to start if it is empty, has wildcards or placeholders, or uses http for a non-localhost origin |
 | `AllowedHosts` | Host names the API answers to, separated by `;` (default `localhost`). Outside Development a wildcard or placeholder stops the startup; set `AllowedHosts` to the API's public host name |
 | `Payments:SecretKey` | Stripe secret key (`sk_...`); online payment is disabled while empty. Set via environment (`Payments__SecretKey`) |

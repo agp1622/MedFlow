@@ -35,6 +35,7 @@ export const authApi = {
   googleLogin: (data: GoogleLoginRequest) => api.post<LoginResult>('/auth/google-login', data).then(r => r.data),
   verifyTwoFactor: (data: TwoFactorVerifyRequest) => api.post<AuthResponse>('/auth/2fa/verify', data).then(r => r.data),
   recoverTwoFactor: (data: TwoFactorRecoveryRequest) => api.post<AuthResponse>('/auth/2fa/recovery', data).then(r => r.data),
+  logoutAll: () => api.post('/auth/logout-all').then(() => undefined),
   register: (data: RegisterRequest) => api.post<AuthResponse>('/auth/register', data).then(r => r.data),
   forgotPassword: (data: ForgotPasswordRequest) => api.post<{ message: string }>('/auth/forgot-password', data).then(r => r.data),
   resetPassword:  (data: ResetPasswordRequest)  => api.post<{ message: string }>('/auth/reset-password', data).then(r => r.data),

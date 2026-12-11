@@ -57,6 +57,9 @@ export const es = {
     close: 'Cerrar navegación',
   },
   security: {
+    sessionsTitle: 'Dispositivos con sesión iniciada',
+    sessionsHint: 'Cierre la sesión de MedFlow en todos los dispositivos, incluido este. Úselo si perdió un dispositivo o compartió su acceso.',
+    signOutEverywhere: 'Cerrar sesión en todas partes',
     title: 'Seguridad',
     subtitle: 'Proteja su cuenta con verificación en dos pasos',
     twoFactorTitle: 'Verificación en dos pasos',
