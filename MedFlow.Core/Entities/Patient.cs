@@ -38,6 +38,9 @@ public class Patient : BaseEntity, IClinicScoped
     // Linked portal (patient-role) account, if the patient has accepted an invitation
     public string? PortalUserId { get; set; }
 
+    /// <summary>True for the demo patients the onboarding wizard can add; they can be removed in one step.</summary>
+    public bool IsSample { get; set; }
+
     public string DoctorId { get; set; } = string.Empty;
     public Doctor? Doctor { get; set; }
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();

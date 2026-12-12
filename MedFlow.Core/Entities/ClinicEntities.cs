@@ -13,6 +13,22 @@ public class Clinic : BaseEntity
     public Guid Stamp { get; set; } = Guid.NewGuid();
     /// <summary>When true every staff member must have two-step verification turned on to use the app.</summary>
     public bool RequireTwoFactor { get; set; }
+
+    // Profile filled in by the first-login wizard
+    public string? Address { get; set; }
+    public string? TaxId { get; set; }
+    public string? Specialty { get; set; }
+    /// <summary>Preferred language of the clinic ("es" or "en").</summary>
+    public string Language { get; set; } = "es";
+    /// <summary>Opening and closing time as HH:mm.</summary>
+    public string? OpeningTime { get; set; }
+    public string? ClosingTime { get; set; }
+    /// <summary>Comma separated days the clinic is open (0 = Sunday .. 6 = Saturday).</summary>
+    public string? WorkingDays { get; set; }
+    public byte[]? LogoData { get; set; }
+    public string? LogoContentType { get; set; }
+    /// <summary>Null until the Owner finishes (or skips) the first-login wizard.</summary>
+    public DateTime? OnboardingCompletedAt { get; set; }
 }
 
 /// <summary>One user's membership of one clinic (a user belongs to at most one clinic). Deactivated members keep their row.</summary>

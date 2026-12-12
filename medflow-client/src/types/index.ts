@@ -36,7 +36,13 @@ export type ClinicRole = 'Owner' | 'Doctor' | 'Nurse' | 'Receptionist'
 export type UserRole = ClinicRole | 'Patient'
 
 // ── Clinic and staff ──────────────────────────────────────────────────────────
-export interface ClinicDto { id: number; name: string; role: ClinicRole; userId: string; requireTwoFactor?: boolean }
+export interface ClinicDto { id: number; name: string; role: ClinicRole; userId: string; requireTwoFactor?: boolean; onboardingCompleted?: boolean }
+export interface ClinicProfileDto {
+  name: string; address?: string | null; taxId?: string | null; specialty?: string | null; language: 'es' | 'en'
+  openingTime?: string | null; closingTime?: string | null; workingDays: number[]
+  hasLogo: boolean; onboardingCompleted: boolean; samplePatients: number
+}
+export type UpdateClinicProfileRequest = Partial<Omit<ClinicProfileDto, 'hasLogo' | 'onboardingCompleted' | 'samplePatients'>>
 export interface ClinicDoctorDto { userId: string; fullName: string; role: ClinicRole }
 export interface StaffMemberDto {
   id: number; userId: string; email: string; firstName: string; lastName: string
