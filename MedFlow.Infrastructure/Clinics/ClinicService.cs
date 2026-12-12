@@ -58,7 +58,7 @@ public class ClinicService : IClinicService
     public async Task<ClinicDto?> GetClinicAsync(ClinicScope scope)
     {
         var c = await _db.Clinics.AsNoTracking().FirstOrDefaultAsync(x => x.Id == scope.ClinicId && !x.IsDeleted);
-        return c == null ? null : new ClinicDto(c.Id, c.Name, scope.Role.ToString(), scope.UserId, c.RequireTwoFactor);
+        return c == null ? null : new ClinicDto(c.Id, c.Name, scope.Role.ToString(), scope.UserId, c.RequireTwoFactor, c.OnboardingCompletedAt != null);
     }
 
     public async Task<ClinicDto?> RenameAsync(ClinicScope scope, string name)
@@ -67,7 +67,7 @@ public class ClinicService : IClinicService
         if (clinic == null) return null;
         clinic.Name = name.Trim();
         await _db.SaveChangesAsync();
-        return new ClinicDto(clinic.Id, clinic.Name, scope.Role.ToString(), scope.UserId, clinic.RequireTwoFactor);
+        return new ClinicDto(clinic.Id, clinic.Name, scope.Role.ToString(), scope.UserId, clinic.RequireTwoFactor, clinic.OnboardingCompletedAt != null);
     }
 
     public async Task<ClinicDto?> SetRequireTwoFactorAsync(ClinicScope scope, bool required)
@@ -76,7 +76,93 @@ public class ClinicService : IClinicService
         if (clinic == null) return null;
         clinic.RequireTwoFactor = required;
         await _db.SaveChangesAsync();
-        return new ClinicDto(clinic.Id, clinic.Name, scope.Role.ToString(), scope.UserId, clinic.RequireTwoFactor);
+        return new ClinicDto(clinic.Id, clinic.Name, scope.Role.ToString(), scope.UserId, clinic.RequireTwoFactor, clinic.OnboardingCompletedAt != null);
+    }
+
+    // ── Profile and onboarding ────────────────────────────────────────────────
+    private static readonly System.Text.RegularExpressions.Regex TimeFormat = new(@"^([01]\d|2[0-3]):[0-5]\d$");
+    private static readonly System.Text.RegularExpressions.Regex TaxIdFormat = new(@"^[A-Za-z0-9][A-Za-z0-9 .\-/]{0,29}$");
+
+    public async Task<ClinicProfileDto?> GetProfileAsync(ClinicScope scope)
+    {
+        var c = await _db.Clinics.AsNoTracking().FirstOrDefaultAsync(x => x.Id == scope.ClinicId && !x.IsDeleted);
+        if (c == null) return null;
+        var samples = await _db.Patients.CountAsync(p => p.ClinicId == scope.ClinicId && p.IsSample);
+        return ToProfile(c, samples);
+    }
+
+    private static ClinicProfileDto ToProfile(Clinic c, int samples) => new(
+        c.Name, c.Address, c.TaxId, c.Specialty, c.Language, c.OpeningTime, c.ClosingTime,
+        (c.WorkingDays ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray(),
+        c.LogoData != null, c.OnboardingCompletedAt != null, samples);
+
+    public async Task<(ClinicProfileDto? Profile, IReadOnlyList<string> Errors)> UpdateProfileAsync(ClinicScope scope, UpdateClinicProfileRequest req)
+    {
+        var errors = new List<string>();
+        string? Clean(string? v, int max, string key)
+        {
+            var t = v?.Trim();
+            if (string.IsNullOrEmpty(t)) return null;
+            if (t.Length > max) errors.Add(key);
+            return t;
+        }
+        var name = req.Name?.Trim();
+        if (name != null && (name.Length == 0 || name.Length > 200)) errors.Add("Clinic.NameRequired");
+        var address = Clean(req.Address, 300, "Clinic.AddressInvalid");
+        var specialty = Clean(req.Specialty, 100, "Clinic.SpecialtyInvalid");
+        var taxId = Clean(req.TaxId, 30, "Clinic.TaxIdInvalid");
+        if (taxId != null && !TaxIdFormat.IsMatch(taxId)) errors.Add("Clinic.TaxIdInvalid");
+        var language = req.Language?.Trim().ToLowerInvariant();
+        if (language != null && language is not ("es" or "en")) errors.Add("Clinic.LanguageInvalid");
+
+        var opening = string.IsNullOrWhiteSpace(req.OpeningTime) ? null : req.OpeningTime.Trim();
+        var closing = string.IsNullOrWhiteSpace(req.ClosingTime) ? null : req.ClosingTime.Trim();
+        if ((opening == null) != (closing == null)) errors.Add("Clinic.HoursInvalid");
+        else if (opening != null && (!TimeFormat.IsMatch(opening) || !TimeFormat.IsMatch(closing!) || string.CompareOrdinal(opening, closing) >= 0))
+            errors.Add("Clinic.HoursInvalid");
+        var days = req.WorkingDays?.Distinct().OrderBy(d => d).ToArray();
+        if (days != null && days.Any(d => d is < 0 or > 6)) errors.Add("Clinic.HoursInvalid");
+        if (errors.Count > 0) return (null, errors.Distinct().ToList());
+
+        var clinic = await _db.Clinics.FirstOrDefaultAsync(x => x.Id == scope.ClinicId && !x.IsDeleted);
+        if (clinic == null) return (null, Array.Empty<string>());
+        if (name != null) clinic.Name = name;
+        clinic.Address = address;
+        clinic.TaxId = taxId;
+        clinic.Specialty = specialty;
+        if (language != null) clinic.Language = language;
+        clinic.OpeningTime = opening;
+        clinic.ClosingTime = closing;
+        if (days != null) clinic.WorkingDays = days.Length == 0 ? null : string.Join(',', days);
+        await _db.SaveChangesAsync();
+        var samples = await _db.Patients.CountAsync(p => p.ClinicId == scope.ClinicId && p.IsSample);
+        return (ToProfile(clinic, samples), Array.Empty<string>());
+    }
+
+    public async Task<bool> CompleteOnboardingAsync(ClinicScope scope)
+    {
+        var clinic = await _db.Clinics.FirstOrDefaultAsync(x => x.Id == scope.ClinicId && !x.IsDeleted);
+        if (clinic == null) return false;
+        clinic.OnboardingCompletedAt ??= DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> SetLogoAsync(ClinicScope scope, byte[]? data, string? contentType)
+    {
+        var clinic = await _db.Clinics.FirstOrDefaultAsync(x => x.Id == scope.ClinicId && !x.IsDeleted);
+        if (clinic == null) return false;
+        clinic.LogoData = data;
+        clinic.LogoContentType = data == null ? null : contentType;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<(byte[] Data, string ContentType)?> GetLogoAsync(ClinicScope scope)
+    {
+        var c = await _db.Clinics.AsNoTracking().Where(x => x.Id == scope.ClinicId && !x.IsDeleted)
+            .Select(x => new { x.LogoData, x.LogoContentType }).FirstOrDefaultAsync();
+        return c?.LogoData == null ? null : (c.LogoData, c.LogoContentType ?? "image/png");
     }
 
     public async Task<IReadOnlyList<ClinicDoctorDto>> GetDoctorsAsync(ClinicScope scope)

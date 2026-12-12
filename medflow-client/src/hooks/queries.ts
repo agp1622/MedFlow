@@ -565,6 +565,21 @@ export const useLeavePortalWaitlist = () => {
 export const useClinic = (enabled = true) =>
   useQuery({ queryKey: ['clinic'], queryFn: clinicApi.get, enabled, staleTime: 60_000, retry: false })
 
+export const useClinicProfile = (enabled = true) =>
+  useQuery({ queryKey: ['clinic', 'profile'], queryFn: clinicApi.profile, enabled })
+
+export const useRemoveSampleData = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: clinicApi.removeSampleData,
+    onSuccess: () => {
+      for (const k of ['clinic', 'patients', 'appointments', 'dashboard']) qc.invalidateQueries({ queryKey: [k] })
+      toast.success(i18n.t('onboarding.sampleRemoved'))
+    },
+    onError: () => toast.error(i18n.t('errors.generic')),
+  })
+}
+
 export const useClinicDoctors = (enabled = true) =>
   useQuery({ queryKey: ['clinic', 'doctors'], queryFn: clinicApi.doctors, enabled, staleTime: 60_000 })
 

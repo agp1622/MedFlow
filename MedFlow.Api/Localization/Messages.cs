@@ -88,6 +88,12 @@ public static class Messages
         ["Staff.InvalidRole"] = ("El rol de la invitación debe ser Médico, Enfermería o Recepción.", "The invitation role must be Doctor, Nurse or Receptionist."),
         ["Staff.LastOwner"] = ("Debe quedar al menos un propietario activo en la clínica.", "The clinic must keep at least one active owner."),
         ["Staff.NameRequired"] = ("Indique nombre y apellido.", "Provide a first and last name."),
+        ["Clinic.AddressInvalid"] = ("La dirección es demasiado larga (máximo 300 caracteres).", "The address is too long (at most 300 characters)."),
+        ["Clinic.SpecialtyInvalid"] = ("La especialidad es demasiado larga (máximo 100 caracteres).", "The specialty is too long (at most 100 characters)."),
+        ["Clinic.TaxIdInvalid"] = ("El identificador fiscal no es válido (letras, números, espacios, puntos, guiones o barras; máximo 30).", "The tax id is not valid (letters, digits, spaces, dots, hyphens or slashes; at most 30)."),
+        ["Clinic.LanguageInvalid"] = ("El idioma debe ser es o en.", "The language must be es or en."),
+        ["Clinic.HoursInvalid"] = ("El horario no es válido: indica apertura y cierre (HH:mm, la apertura antes del cierre) y días de 0 a 6.", "The working hours are not valid: give opening and closing (HH:mm, opening before closing) and days 0 to 6."),
+        ["Clinic.LogoInvalid"] = ("El logotipo debe ser una imagen PNG, JPEG o WebP de hasta 256 KB.", "The logo must be a PNG, JPEG or WebP image of at most 256 KB."),
         ["Clinic.NameRequired"] = ("Indique el nombre de la clínica (máximo 200 caracteres).", "Provide the clinic name (at most 200 characters)."),
 
         // Availability

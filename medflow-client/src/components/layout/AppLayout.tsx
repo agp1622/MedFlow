@@ -7,6 +7,7 @@ import { useClinic } from '@/hooks/queries'
 import { can, type Permission } from '@/utils/permissions'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
+import { OnboardingWizard } from '@/components/OnboardingWizard'
 import {
   LayoutDashboard, Users, CalendarDays, Pill, CreditCard, LogOut, Plus, Menu, X, ClipboardList, Clock, FileText, BarChart3, ListOrdered, UserCog, ShieldCheck
 } from 'lucide-react'
@@ -137,6 +138,7 @@ export function AppLayout() {
         </div>
         <Outlet />
       </div>
+      {clinic && clinic.role === 'Owner' && clinic.onboardingCompleted === false && <OnboardingWizard clinicName={clinic.name} />}
     </div>
   )
 }

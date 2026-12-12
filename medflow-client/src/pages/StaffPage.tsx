@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ParseKeys } from 'i18next'
 import { useForm } from 'react-hook-form'
@@ -6,7 +7,7 @@ import { z } from 'zod'
 import { Trash2 } from 'lucide-react'
 import {
   useClinic, useRenameClinic, useSetRequireTwoFactor, useStaff, useStaffInvitations, useInviteStaff, useRevokeStaffInvitation,
-  useChangeStaffRole, useSetStaffActive,
+  useChangeStaffRole, useSetStaffActive, useClinicProfile, useRemoveSampleData,
 } from '@/hooks/queries'
 import { useAuthStore } from '@/store/authStore'
 import { PageHeader } from '@/components/layout/AppLayout'
@@ -39,6 +40,9 @@ export function StaffPage() {
   const setActive = useSetStaffActive()
   const rename = useRenameClinic()
   const setTwoFactor = useSetRequireTwoFactor()
+  const { data: profile } = useClinicProfile()
+  const removeSample = useRemoveSampleData()
+  const [confirmSample, setConfirmSample] = useState(false)
 
   const inviteForm = useForm<InviteForm>({ resolver: zodResolver(inviteSchema), defaultValues: { role: 'Nurse' } })
   const clinicForm = useForm<ClinicForm>({ resolver: zodResolver(clinicSchema), values: { name: clinic?.name ?? '' } })
@@ -68,6 +72,26 @@ export function StaffPage() {
             </span>
           </label>
         </section>
+
+        {!!profile?.samplePatients && (
+          <section className="card p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-gray-900">{t('onboarding.sampleCard.title')}</h2>
+              <p className="text-xs text-gray-500">{t('onboarding.sampleCard.hint', { count: profile.samplePatients })}</p>
+            </div>
+            {confirmSample ? (
+              <div className="flex gap-2">
+                <button type="button" className="btn-secondary" onClick={() => setConfirmSample(false)}>{t('onboarding.sampleCard.keep')}</button>
+                <button type="button" className="btn-danger" disabled={removeSample.isPending} aria-busy={removeSample.isPending}
+                  onClick={() => removeSample.mutate(undefined, { onSettled: () => setConfirmSample(false) })}>
+                  {t('onboarding.sampleCard.confirm')}
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn-secondary" onClick={() => setConfirmSample(true)}>{t('onboarding.sampleCard.remove')}</button>
+            )}
+          </section>
+        )}
 
         <section className="card p-5">
           <h2 className="text-base font-semibold text-gray-900 mb-1">{t('staff.invite.title')}</h2>

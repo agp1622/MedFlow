@@ -18,6 +18,12 @@ public interface IClinicService
     Task<ClinicDto?> GetClinicAsync(ClinicScope scope);
     Task<ClinicDto?> RenameAsync(ClinicScope scope, string name);
     Task<ClinicDto?> SetRequireTwoFactorAsync(ClinicScope scope, bool required);
+    Task<ClinicProfileDto?> GetProfileAsync(ClinicScope scope);
+    /// <summary>Saves the profile after validation; returns the field errors (message keys) instead when it is invalid.</summary>
+    Task<(ClinicProfileDto? Profile, IReadOnlyList<string> Errors)> UpdateProfileAsync(ClinicScope scope, UpdateClinicProfileRequest req);
+    Task<bool> CompleteOnboardingAsync(ClinicScope scope);
+    Task<bool> SetLogoAsync(ClinicScope scope, byte[]? data, string? contentType);
+    Task<(byte[] Data, string ContentType)?> GetLogoAsync(ClinicScope scope);
     /// <summary>Active Owners and Doctors of the clinic that have a doctor profile (can be a treating doctor).</summary>
     Task<IReadOnlyList<ClinicDoctorDto>> GetDoctorsAsync(ClinicScope scope);
     /// <summary>

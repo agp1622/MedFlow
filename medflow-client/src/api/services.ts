@@ -1,6 +1,6 @@
 import api from './client'
 import type {
-  AuthResponse, LoginResult, RegisterResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest,
+  AuthResponse, LoginResult, RegisterResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest, ClinicProfileDto, UpdateClinicProfileRequest,
   ForgotPasswordRequest, ResetPasswordRequest,
   PagedResult, QueryParams,
   PatientDto, PatientSummaryDto, CreatePatientRequest, UpdatePatientRequest,
@@ -60,6 +60,12 @@ export const clinicApi = {
   rename:  (name: string) => api.put<ClinicDto>('/clinic', { name }).then(r => r.data),
   setRequireTwoFactor: (requireTwoFactor: boolean) => api.put<ClinicDto>('/clinic/security', { requireTwoFactor }).then(r => r.data),
   doctors: () => api.get<ClinicDoctorDto[]>('/clinic/doctors').then(r => r.data),
+  profile: () => api.get<ClinicProfileDto>('/clinic/profile').then(r => r.data),
+  updateProfile: (data: UpdateClinicProfileRequest) => api.put<ClinicProfileDto>('/clinic/profile', data).then(r => r.data),
+  completeOnboarding: () => api.post('/clinic/onboarding/complete').then(() => undefined),
+  uploadLogo: (file: File) => { const f = new FormData(); f.append('file', file); return api.put('/clinic/logo', f).then(() => undefined) },
+  addSampleData: () => api.post<{ samplePatients: number }>('/clinic/sample-data').then(r => r.data),
+  removeSampleData: () => api.delete<{ removed: number }>('/clinic/sample-data').then(r => r.data),
 }
 
 export const staffApi = {
