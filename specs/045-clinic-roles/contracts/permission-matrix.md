@@ -35,6 +35,7 @@ Single source of truth: `MedFlow.Core.PermissionMatrix`. Enforced by `HasPermiss
 | LabsWrite | order, result, cancel, delete | yes | yes | no | no |
 | AuditLogRead | patient audit log (Doctor: only patients whose treating doctor they are) | yes | yes* | no | no |
 | ReportsRead | revenue, visits, no-shows, AR aging and exports (Owner clinic-wide, Doctor own data) | yes | yes* | no | no |
+| MessagesManage | secure patient messages: inbox, thread, reply, unread count | yes | yes | yes | no |
 | StaffManage | staff list, invitations, role change, deactivate/reactivate, rename clinic | yes | no | no | no |
 
 `*` = scoped to the caller's own data.

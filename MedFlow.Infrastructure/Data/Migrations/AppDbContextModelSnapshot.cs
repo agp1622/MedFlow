@@ -1188,6 +1188,64 @@ namespace MedFlow.Infrastructure.Data.Migrations
                     b.ToTable("PatientMedications");
                 });
 
+            modelBuilder.Entity("MedFlow.Core.Entities.PatientMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AttachmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("FromPatient")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SenderUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId");
+
+                    b.HasIndex("PatientId", "CreatedAt");
+
+                    b.HasIndex("ClinicId", "FromPatient", "ReadAt");
+
+                    b.ToTable("PatientMessages");
+                });
+
             modelBuilder.Entity("MedFlow.Core.Entities.PatientProblem", b =>
                 {
                     b.Property<int>("Id")
@@ -2160,6 +2218,23 @@ namespace MedFlow.Infrastructure.Data.Migrations
                 });
 
             modelBuilder.Entity("MedFlow.Core.Entities.PatientMedication", b =>
+                {
+                    b.HasOne("MedFlow.Core.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MedFlow.Core.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("MedFlow.Core.Entities.PatientMessage", b =>
                 {
                     b.HasOne("MedFlow.Core.Entities.Clinic", null)
                         .WithMany()

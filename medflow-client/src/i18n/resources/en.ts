@@ -45,6 +45,7 @@ export const en: Optional<typeof es> = {
     age_other: 'Age {{count}}',
   },
   nav: {
+    messages: 'Messages',
     dashboard: 'Dashboard',
     patients: 'Patients',
     intake: 'Intake forms',
@@ -132,6 +133,18 @@ export const en: Optional<typeof es> = {
     sampleRemoved: 'Sample data removed.',
     sampleCard: { title: 'Sample data', hint: 'Your clinic has {{count}} demo patients with their appointments.',
       remove: 'Remove sample data', confirm: 'Yes, remove it', keep: 'Keep it' },
+  },
+  messages: {
+    title: 'Messages', subtitle: 'Secure conversations with your patients',
+    inboxEmpty: 'No messages yet. Patients with portal access can write to you from the portal.',
+    pickConversation: 'Pick a conversation on the left.',
+    attachmentOnly: 'Attachment', unreadCount: '{{count}} unread',
+    empty: 'No messages yet. Write the first one below.',
+    write: 'Write a message', attach: 'Attach', removeFile: 'Remove the file', send: 'Send',
+    fileTooLarge: 'The file is larger than 10 MB.',
+    portalTitle: 'Messages with your care team', newCount: '{{count}} new',
+    portalNote: 'Messages are private to you and your clinic. For emergencies call your local emergency number instead.',
+    open: 'Open', hide: 'Hide',
   },
   clinic: {
     requireTwoFactor: 'Require two-step verification for all staff',
@@ -420,6 +433,7 @@ export const en: Optional<typeof es> = {
     },
   },
   dashboard: {
+    unreadMessages: 'Unread messages', openInbox: 'Open inbox',
     title: 'Dashboard',
     greeting: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening' },
     overview: "Here's your overview.",

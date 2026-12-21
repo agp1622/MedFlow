@@ -24,13 +24,19 @@ public class ClinicBackfillTests : IClassFixture<TestApiFactory>
         ops.OfType<SqlOperation>().Select(o => o.Sql).ToList();
 
     // Table names come from the SQL Server model (no connection is opened), not from the in-memory test provider
+    /// <summary>
+    /// Clinic-scoped tables created after the backfill migration. They carry their ClinicId from the first row, so the
+    /// one-time backfill (which only knows the tables that existed then) must not list them.
+    /// </summary>
+    private static readonly HashSet<string> CreatedAfterBackfill = new() { "PatientMessages" };
+
     private static Task<HashSet<string>> ScopedTablesAsync()
     {
         using var db = new MedFlow.Infrastructure.Data.AppDbContext(
             new DbContextOptionsBuilder<MedFlow.Infrastructure.Data.AppDbContext>().UseSqlServer("Server=unused;Database=unused").Options);
         var model = Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Metadata.IDesignTimeModel>(db).Model;
         return Task.FromResult(model.GetEntityTypes().Where(t => typeof(IClinicScoped).IsAssignableFrom(t.ClrType))
-            .Select(t => t.GetTableName()!).ToHashSet());
+            .Select(t => t.GetTableName()!).Where(n => !CreatedAfterBackfill.Contains(n)).ToHashSet());
     }
 
     [Fact]

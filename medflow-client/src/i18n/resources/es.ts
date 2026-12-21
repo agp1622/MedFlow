@@ -41,6 +41,7 @@ export const es = {
     age_other: '{{count}} años',
   },
   nav: {
+    messages: 'Mensajes',
     dashboard: 'Panel',
     patients: 'Pacientes',
     intake: 'Formularios de ingreso',
@@ -128,6 +129,18 @@ export const es = {
     sampleRemoved: 'Datos de ejemplo eliminados.',
     sampleCard: { title: 'Datos de ejemplo', hint: 'Tu clínica tiene {{count}} pacientes de demostración con sus citas.',
       remove: 'Quitar datos de ejemplo', confirm: 'Sí, quitarlos', keep: 'Conservarlos' },
+  },
+  messages: {
+    title: 'Mensajes', subtitle: 'Conversaciones seguras con tus pacientes',
+    inboxEmpty: 'Aún no hay mensajes. Los pacientes con acceso al portal pueden escribirte desde allí.',
+    pickConversation: 'Elige una conversación a la izquierda.',
+    attachmentOnly: 'Archivo adjunto', unreadCount: '{{count}} sin leer',
+    empty: 'Aún no hay mensajes. Escribe el primero abajo.',
+    write: 'Escribe un mensaje', attach: 'Adjuntar', removeFile: 'Quitar el archivo', send: 'Enviar',
+    fileTooLarge: 'El archivo supera los 10 MB.',
+    portalTitle: 'Mensajes con tu equipo médico', newCount: '{{count}} nuevos',
+    portalNote: 'Los mensajes son privados entre tú y tu clínica. En una urgencia llama al número de emergencias de tu zona.',
+    open: 'Abrir', hide: 'Ocultar',
   },
   clinic: {
     requireTwoFactor: 'Exigir verificación en dos pasos a todo el personal',
@@ -416,6 +429,7 @@ export const es = {
     },
   },
   dashboard: {
+    unreadMessages: 'Mensajes sin leer', openInbox: 'Abrir bandeja',
     title: 'Panel',
     greeting: { morning: 'Buenos días', afternoon: 'Buenas tardes', evening: 'Buenas noches' },
     overview: 'Este es su resumen.',

@@ -13,6 +13,7 @@ import { DashboardPage } from '@/pages/DashboardPage'
 import { PatientsPage, PatientDetailPage } from '@/pages/PatientsPage'
 import { NoteTemplatesPage } from '@/pages/NoteTemplatesPage'
 import { ReportsPage } from '@/pages/ReportsPage'
+import { MessagesPage } from '@/pages/MessagesPage'
 import { AppointmentsPage } from '@/pages/AppointmentsPage'
 import { IntakeFormPage, IntakeListPage, IntakeReviewPage } from '@/pages/IntakePages'
 import { AvailabilityPage } from '@/pages/AvailabilityPage'
@@ -100,6 +101,7 @@ export default function App() {
         <Route path="prescriptions" element={<Guard permission="PrescriptionsRead"><PrescriptionsPage /></Guard>} />
         <Route path="templates" element={<Guard permission="NoteTemplates"><NoteTemplatesPage /></Guard>} />
         <Route path="billing" element={<Guard permission="InvoicesRead"><BillingPage /></Guard>} />
+        <Route path="messages" element={<Guard permission="MessagesManage"><MessagesPage /></Guard>} />
         <Route path="reports" element={<Guard permission="ReportsRead"><ReportsPage /></Guard>} />
         <Route path="security" element={<SecurityPage />} />
         <Route path="staff" element={<Guard permission="StaffManage"><StaffPage /></Guard>} />

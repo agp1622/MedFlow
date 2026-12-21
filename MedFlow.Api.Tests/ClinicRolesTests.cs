@@ -114,6 +114,7 @@ public class ClinicRolesTests : IClassFixture<ClinicFixture>
             new { testName = "CBC" })),
         [Permission.AuditLogRead] = (_, w) => Task.FromResult(Get($"/api/patients/{w.PatientId}/audit-log")),
         [Permission.ReportsRead] = (_, _) => Task.FromResult(Get("/api/reports/revenue")),
+        [Permission.MessagesManage] = (_, _) => Task.FromResult(Get("/api/messages/threads")),
         [Permission.StaffManage] = (_, _) => Task.FromResult(Get("/api/staff")),
     };
 

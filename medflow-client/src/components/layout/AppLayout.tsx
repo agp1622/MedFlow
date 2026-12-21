@@ -9,7 +9,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { OnboardingWizard } from '@/components/OnboardingWizard'
 import {
-  LayoutDashboard, Users, CalendarDays, Pill, CreditCard, LogOut, Plus, Menu, X, ClipboardList, Clock, FileText, BarChart3, ListOrdered, UserCog, ShieldCheck
+  LayoutDashboard, Users, CalendarDays, Pill, CreditCard, LogOut, Plus, Menu, X, ClipboardList, Clock, FileText, BarChart3, ListOrdered, UserCog, ShieldCheck, MessageSquare
 } from 'lucide-react'
 
 // Each entry is shown only to roles holding its permission (same matrix the API enforces)
@@ -23,6 +23,7 @@ const NAV: { to: string; icon: typeof Users; label: ParseKeys; permission: Permi
   { to: '/prescriptions', icon: Pill,            label: 'nav.prescriptions', permission: 'PrescriptionsRead' },
   { to: '/billing',       icon: CreditCard,      label: 'nav.billing',       permission: 'InvoicesRead' },
   { to: '/templates',     icon: FileText,        label: 'nav.templates',     permission: 'NoteTemplates' },
+  { to: '/messages',      icon: MessageSquare,   label: 'nav.messages',      permission: 'MessagesManage' },
   { to: '/reports',       icon: BarChart3,       label: 'nav.reports',       permission: 'ReportsRead' },
   { to: '/staff',         icon: UserCog,         label: 'nav.staff',         permission: 'StaffManage' },
 ]

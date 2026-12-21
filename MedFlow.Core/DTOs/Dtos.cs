@@ -222,6 +222,12 @@ public record DashboardStatsDto(
     IEnumerable<PatientSummaryDto> RecentPatients
 );
 
+// ── Secure messaging ──────────────────────────────────────────────────────────
+public record MessageAttachmentDto(int Id, string FileName, string ContentType, long FileSize);
+public record MessageDto(int Id, bool FromPatient, string SenderName, string Body, DateTime SentAt, DateTime? ReadAt, MessageAttachmentDto? Attachment);
+public record MessageThreadDto(int PatientId, string PatientName, DateTime LastMessageAt, string LastMessagePreview, bool LastFromPatient, int UnreadCount);
+public record UnreadMessagesDto(int Unread);
+
 // ── Patient portal ────────────────────────────────────────────────────────────
 public record AcceptInvitationRequest(string Token, string Email, string Password, string ConfirmPassword);
 public record InvitationResultDto(string Message, DateTime ExpiresAt);

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { dashboardApi, patientsApi, appointmentsApi, prescriptionsApi, invoicesApi, vitalsApi, notesApi, attachmentsApi, portalApi, clinicalApi, labsApi, intakeApi, noteTemplatesApi, availabilityApi, waitlistApi, auditApi, reportsApi, clinicApi, staffApi, twoFactorApi } from '@/api/services'
+import { dashboardApi, patientsApi, appointmentsApi, prescriptionsApi, invoicesApi, vitalsApi, notesApi, attachmentsApi, portalApi, clinicalApi, labsApi, intakeApi, noteTemplatesApi, availabilityApi, waitlistApi, auditApi, reportsApi, clinicApi, staffApi, twoFactorApi, messagesApi } from '@/api/services'
 import type { ReportQuery, QueryParams, CreatePatientRequest, UpdatePatientRequest, CreateAppointmentRequest, AppointmentStatus, CreatePrescriptionRequest, CreateInvoiceRequest, CreateVitalSignRequest, CreateMedicalNoteRequest, SaveAllergyRequest, SaveProblemRequest, SaveMedicationRequest, SaveLabOrderRequest, SaveLabResultRequest, IntakeStatus, CreateNoteTemplateRequest, AuditLogQuery, ClaimExportFormat, ClinicRole, InviteStaffRequest, TwoFactorConfirmRequest } from '@/types'
 import toast from 'react-hot-toast'
 import i18n from '@/i18n'
@@ -688,5 +688,51 @@ export const useDisableTwoFactor = () => {
     mutationFn: (data: TwoFactorConfirmRequest) => twoFactorApi.disable(data),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['twoFactor'] }); toast.success(i18n.t('security.disabledToast')) },
     onError: twoFactorError,
+  })
+}
+
+// ── Secure messaging ──────────────────────────────────────────────────────────
+const POLL = 30_000
+
+export const useMessageThreads = () =>
+  useQuery({ queryKey: ['messages', 'threads'], queryFn: messagesApi.threads, refetchInterval: POLL })
+
+export const useMessagesUnread = (enabled = true) =>
+  useQuery({ queryKey: ['messages', 'unread'], queryFn: messagesApi.unread, enabled, refetchInterval: POLL })
+
+export const usePatientThread = (patientId: number | null) =>
+  useQuery({ queryKey: ['messages', 'patient', patientId], queryFn: () => messagesApi.thread(patientId!), enabled: patientId != null, refetchInterval: POLL })
+
+export const useMarkThreadRead = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (patientId: number) => messagesApi.markRead(patientId),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['messages', 'threads'] }); qc.invalidateQueries({ queryKey: ['messages', 'unread'] }) },
+  })
+}
+
+export const useSendStaffMessage = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { patientId: number; body: string; file?: File | null }) => messagesApi.send(v.patientId, v.body, v.file),
+    onSuccess: (_d, v) => { qc.invalidateQueries({ queryKey: ['messages', 'patient', v.patientId] }); qc.invalidateQueries({ queryKey: ['messages', 'threads'] }) },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
+    onError: (err: any) => toast.error(err?.response?.data?.errors?.[0] ?? i18n.t('errors.generic')),
+  })
+}
+
+export const usePortalMessages = () =>
+  useQuery({ queryKey: QK.portal('messages'), queryFn: portalApi.messages, refetchInterval: POLL })
+
+export const usePortalUnreadMessages = () =>
+  useQuery({ queryKey: QK.portal('messages-unread'), queryFn: portalApi.unreadMessages, refetchInterval: POLL })
+
+export const useSendPortalMessage = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { body: string; file?: File | null }) => portalApi.sendMessage(v.body, v.file),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['portal'] }),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios error shape is untyped here
+    onError: (err: any) => toast.error(err?.response?.status === 429 ? i18n.t('errors.tooManyRequests') : err?.response?.data?.errors?.[0] ?? i18n.t('errors.generic')),
   })
 }
