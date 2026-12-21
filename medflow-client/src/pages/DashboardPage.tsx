@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useDashboard } from '@/hooks/queries'
+import { useDashboard, useMessagesUnread } from '@/hooks/queries'
 import { useAuthStore } from '@/store/authStore'
 import { can } from '@/utils/permissions'
 import { PageHeader } from '@/components/layout/AppLayout'
@@ -12,6 +12,7 @@ export function DashboardPage() {
   const { data, isLoading } = useDashboard()
   const user = useAuthStore(s => s.user)
   const role = user?.role
+  const { data: unreadMessages } = useMessagesUnread(can(role, 'MessagesManage'))
   const navigate = useNavigate()
   const today = fmt.date(new Date().toISOString())
 
@@ -32,6 +33,12 @@ export function DashboardPage() {
               sub={t('dashboard.activeCount', { count: data?.activePatients ?? 0 })} />
             <StatCard icon="📅" label={t('dashboard.todayAppointments')} value={data?.todayAppointments ?? 0}
               sub={t('dashboard.upcomingCount', { count: data?.upcomingAppointments ?? 0 })} color="text-violet-600" />
+            {can(role, 'MessagesManage') && (
+              <Link to="/messages" className="contents">
+                <StatCard icon="✉️" label={t('dashboard.unreadMessages')} value={unreadMessages ?? 0}
+                  sub={t('dashboard.openInbox')} color="text-primary-600" />
+              </Link>
+            )}
             {can(role, 'PrescriptionsRead') && (
               <StatCard icon="💊" label={t('dashboard.activePrescriptions')} value={data?.activePrescriptions ?? 0}
                 sub={data?.expiringPrescriptions ? t('dashboard.expiringSoon', { count: data.expiringPrescriptions }) : undefined}

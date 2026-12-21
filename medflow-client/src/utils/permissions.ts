@@ -13,7 +13,7 @@ export type Permission =
   | 'PrescriptionsRead' | 'PrescriptionsWrite' | 'InvoicesRead' | 'InvoicesWrite'
   | 'VitalsRead' | 'VitalsWrite' | 'NotesRead' | 'NotesWrite' | 'NotesManage' | 'NoteTemplates'
   | 'AttachmentsRead' | 'AttachmentsWrite' | 'ClinicalListsRead' | 'ClinicalListsWrite'
-  | 'LabsRead' | 'LabsWrite' | 'AuditLogRead' | 'ReportsRead' | 'StaffManage'
+  | 'LabsRead' | 'LabsWrite' | 'AuditLogRead' | 'ReportsRead' | 'MessagesManage' | 'StaffManage'
 
 const O: ClinicRole = 'Owner', D: ClinicRole = 'Doctor', N: ClinicRole = 'Nurse', R: ClinicRole = 'Receptionist'
 
@@ -49,6 +49,7 @@ export const PERMISSIONS: Record<Permission, ClinicRole[]> = {
   LabsWrite: [O, D],
   AuditLogRead: [O, D],
   ReportsRead: [O, D],
+  MessagesManage: [O, D, N],
   StaffManage: [O],
 }
 

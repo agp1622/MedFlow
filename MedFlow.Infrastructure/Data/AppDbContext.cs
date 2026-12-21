@@ -19,6 +19,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<MedicalNote> MedicalNotes => Set<MedicalNote>();
     public DbSet<NoteTemplate> NoteTemplates => Set<NoteTemplate>();
     public DbSet<PatientAttachment> PatientAttachments => Set<PatientAttachment>();
+    public DbSet<PatientMessage> PatientMessages => Set<PatientMessage>();
     public DbSet<PatientAllergy> PatientAllergies => Set<PatientAllergy>();
     public DbSet<PatientProblem> PatientProblems => Set<PatientProblem>();
     public DbSet<PatientMedication> PatientMedications => Set<PatientMedication>();
@@ -58,6 +59,16 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<MedicalNote>().HasQueryFilter(n => !n.IsDeleted);
         builder.Entity<NoteTemplate>().HasQueryFilter(t => !t.IsDeleted);
         builder.Entity<PatientAttachment>().HasQueryFilter(a => !a.IsDeleted);
+        builder.Entity<PatientMessage>(e =>
+        {
+            e.HasQueryFilter(m => !m.IsDeleted);
+            e.Property(m => m.Body).HasMaxLength(4000);
+            e.Property(m => m.SenderUserId).HasMaxLength(450);
+            e.Property(m => m.SenderName).HasMaxLength(200);
+            e.HasIndex(m => new { m.PatientId, m.CreatedAt });
+            e.HasIndex(m => new { m.ClinicId, m.FromPatient, m.ReadAt });
+            e.HasOne(m => m.Patient).WithMany().HasForeignKey(m => m.PatientId).OnDelete(DeleteBehavior.Restrict);
+        });
 
         builder.Entity<PatientAllergy>().HasQueryFilter(a => !a.IsDeleted);
         builder.Entity<PatientProblem>().HasQueryFilter(p => !p.IsDeleted);

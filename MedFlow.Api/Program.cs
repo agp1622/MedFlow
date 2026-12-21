@@ -133,6 +133,16 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             });
     });
+    options.AddPolicy("messages", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = httpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue("RateLimiting:MessagesPermitLimit", 20),
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0
+            }));
     options.AddPolicy("forgot-password", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -208,6 +218,7 @@ builder.Services.AddSingleton<MedFlow.Api.Services.IGoogleIdTokenValidator, MedF
 builder.Services.AddScoped<MedFlow.Api.Services.BookingConfirmationService>();
 builder.Services.AddScoped<MedFlow.Api.Services.IRefreshTokenService, MedFlow.Api.Services.RefreshTokenService>();
 builder.Services.AddScoped<MedFlow.Api.Services.ISampleDataService, MedFlow.Api.Services.SampleDataService>();
+builder.Services.AddScoped<MedFlow.Api.Services.IMessagingService, MedFlow.Api.Services.MessagingService>();
 builder.Services.AddSingleton<MedFlow.Api.Services.IAttachmentStorage, MedFlow.Api.Services.LocalAttachmentStorage>();
 builder.Services.AddSingleton<MedFlow.Api.Services.BackgroundJobMonitor>();
 builder.Services.AddHealthChecks()

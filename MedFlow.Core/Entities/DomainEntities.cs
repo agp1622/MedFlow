@@ -122,6 +122,25 @@ public class PatientAttachment : BaseEntity, IClinicScoped
     public bool SharedWithPatient { get; set; }
 }
 
+/// <summary>
+/// One message in the secure thread between a patient and the clinic's care team. There is exactly one thread per patient.
+/// An attachment is an ordinary <see cref="PatientAttachment"/> (shared with the patient), so it flows through the existing
+/// storage, audit and download pipeline.
+/// </summary>
+public class PatientMessage : BaseEntity, IClinicScoped
+{
+    public int ClinicId { get; set; }
+    public int PatientId { get; set; }
+    public Patient? Patient { get; set; }
+    public bool FromPatient { get; set; }
+    public string SenderUserId { get; set; } = string.Empty;
+    public string SenderName { get; set; } = string.Empty;
+    public string Body { get; set; } = string.Empty;
+    public int? AttachmentId { get; set; }
+    /// <summary>When the other side opened it; null while unread.</summary>
+    public DateTime? ReadAt { get; set; }
+}
+
 public class PortalInvitation : BaseEntity
 {
     public int PatientId { get; set; }

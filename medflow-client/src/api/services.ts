@@ -1,6 +1,6 @@
 import api from './client'
 import type {
-  AuthResponse, LoginResult, RegisterResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest, ClinicProfileDto, UpdateClinicProfileRequest,
+  AuthResponse, LoginResult, RegisterResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest, MessageDto, MessageThreadDto, ClinicProfileDto, UpdateClinicProfileRequest,
   ForgotPasswordRequest, ResetPasswordRequest,
   PagedResult, QueryParams,
   PatientDto, PatientSummaryDto, CreatePatientRequest, UpdatePatientRequest,
@@ -257,6 +257,22 @@ export const attachmentsApi = {
 }
 
 // ── Patient portal (patient role only) ────────────────────────────────────────
+function messageForm(body: string, file?: File | null) {
+  const f = new FormData()
+  f.append('body', body)
+  if (file) f.append('file', file)
+  return f
+}
+
+export const messagesApi = {
+  threads:    () => api.get<MessageThreadDto[]>('/messages/threads').then(r => r.data),
+  unread:     () => api.get<{ unread: number }>('/messages/unread-count').then(r => r.data.unread),
+  thread:     (patientId: number) => api.get<MessageDto[]>(`/messages/patient/${patientId}`).then(r => r.data),
+  markRead:   (patientId: number) => api.post(`/messages/patient/${patientId}/read`).then(() => undefined),
+  send:       (patientId: number, body: string, file?: File | null) =>
+    api.post<MessageDto>(`/messages/patient/${patientId}`, messageForm(body, file)).then(r => r.data),
+}
+
 export const portalApi = {
   me:            () => api.get<PortalProfileDto>('/portal/me').then(r => r.data),
   appointments:  () => api.get<PortalAppointmentDto[]>('/portal/appointments').then(r => r.data),
@@ -270,6 +286,10 @@ export const portalApi = {
     api.get<BookingSlotDto[]>('/portal/booking/slots', { params: { from, to } }).then(r => r.data),
   book:          (data: BookAppointmentRequest) =>
     api.post<PortalAppointmentDto>('/portal/booking', data).then(r => r.data),
+  messages:      () => api.get<MessageDto[]>('/portal/messages').then(r => r.data),
+  unreadMessages: () => api.get<{ unread: number }>('/portal/messages/unread-count').then(r => r.data.unread),
+  markMessagesRead: () => api.post('/portal/messages/read').then(() => undefined),
+  sendMessage:   (body: string, file?: File | null) => api.post<MessageDto>('/portal/messages', messageForm(body, file)).then(r => r.data),
   waitlist:      () => api.get<PortalWaitlistDto>('/portal/waitlist').then(r => r.data),
   joinWaitlist:  () => api.post<PortalWaitlistDto>('/portal/waitlist').then(r => r.data),
   leaveWaitlist: () => api.delete('/portal/waitlist'),

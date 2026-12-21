@@ -44,6 +44,7 @@ public enum Permission
     LabsWrite,
     AuditLogRead,
     ReportsRead,
+    MessagesManage,
     StaffManage
 }
 
@@ -88,6 +89,7 @@ public static class PermissionMatrix
         [Permission.LabsWrite] = new[] { O, D },
         [Permission.AuditLogRead] = new[] { O, D },
         [Permission.ReportsRead] = new[] { O, D },
+        [Permission.MessagesManage] = new[] { O, D, N },
         [Permission.StaffManage] = new[] { O },
     };
 

@@ -361,3 +361,13 @@ export interface AuditLogQuery {
 
 // ── Claim export (DRAFT CMS-1500 data worksheet; not a CMS-1500 form, not an X12 837 file) ──
 export type ClaimExportFormat = 'json' | 'csv'
+
+// ── Secure messaging ──────────────────────────────────────────────────────────
+export interface MessageAttachmentDto { id: number; fileName: string; contentType: string; fileSize: number }
+export interface MessageDto {
+  id: number; fromPatient: boolean; senderName: string; body: string; sentAt: string; readAt?: string | null
+  attachment?: MessageAttachmentDto | null
+}
+export interface MessageThreadDto {
+  patientId: number; patientName: string; lastMessageAt: string; lastMessagePreview: string; lastFromPatient: boolean; unreadCount: number
+}

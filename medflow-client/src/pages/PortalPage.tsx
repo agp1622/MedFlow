@@ -5,12 +5,14 @@ import {
   usePortalMe, usePortalAppointments, usePortalPrescriptions, usePortalInvoices,
   usePortalAttachments, usePortalNotes, usePortalSlots, useBookAppointment,
   usePortalWaitlist, useJoinPortalWaitlist, useLeavePortalWaitlist,
+  usePortalMessages, usePortalUnreadMessages, useSendPortalMessage,
 } from '@/hooks/queries'
 import { portalApi } from '@/api/services'
+import { MessageThread } from '@/components/MessageThread'
 import { Badge, EmptyState, PageSpinner, Spinner } from '@/components/ui'
 import { fmt } from '@/utils/format'
 import { currentLanguage } from '@/i18n'
-import { ListOrdered, CalendarPlus, CalendarDays, Pill, CreditCard, FileText, StickyNote, Download } from 'lucide-react'
+import { ListOrdered, CalendarPlus, CalendarDays, Pill, CreditCard, FileText, StickyNote, Download, MessageSquare } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 type Q<T> = { data?: T[]; isLoading: boolean; isError: boolean }
@@ -31,6 +33,47 @@ function Section<T>({ icon, title, query, empty, children }: {
         <EmptyState title={empty} />
       ) : (
         children(query.data)
+      )}
+    </section>
+  )
+}
+
+function MessagesSection() {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const messages = usePortalMessages()
+  const unread = usePortalUnreadMessages()
+  const send = useSendPortalMessage()
+  const [open, setOpen] = useState(false)
+
+  // Reading the conversation clears the unread count
+  useEffect(() => {
+    if (open && (unread.data ?? 0) > 0) {
+      void portalApi.markMessagesRead().then(() => qc.invalidateQueries({ queryKey: ['portal'] }))
+    }
+  }, [open, unread.data, messages.dataUpdatedAt, qc])
+
+  const download = async (id: number, fileName: string) => {
+    try { await portalApi.downloadAttachment(id, fileName) } catch { toast.error(t('portal.downloadError')) }
+  }
+
+  return (
+    <section className="card p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
+          <MessageSquare size={18} className="text-primary-600" />{t('messages.portalTitle')}
+          {!open && !!unread.data && <span className="badge bg-primary-600 text-white">{t('messages.newCount', { count: unread.data })}</span>}
+        </h2>
+        <button type="button" className="btn-secondary" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+          {open ? t('messages.hide') : t('messages.open')}
+        </button>
+      </div>
+      {open && (
+        <div className="mt-4">
+          <p className="text-xs text-gray-500 mb-2">{t('messages.portalNote')}</p>
+          <MessageThread messages={messages.data ?? []} loading={messages.isLoading} sending={send.isPending}
+            onSend={(body, file) => send.mutateAsync({ body, file })} onDownload={download} />
+        </div>
       )}
     </section>
   )
@@ -191,6 +234,8 @@ export function PortalPage() {
         <h1 className="text-2xl font-bold text-gray-900">{t('portal.hello', { name: me.data?.firstName })}</h1>
         <p className="text-sm text-gray-500 mt-1">{t('portal.recordsFrom', { doctor: me.data?.doctorName })}</p>
       </div>
+
+      <MessagesSection />
 
       <BookingSection />
 

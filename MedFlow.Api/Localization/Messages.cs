@@ -221,6 +221,14 @@ public static class Messages
         ["Response.Closed"] = ("Esta cita ya no se puede modificar.", "This appointment can no longer be changed."),
 
         // Patient portal
+        ["Messages.Empty"] = ("Escribe un mensaje o adjunta un archivo.", "Write a message or attach a file."),
+        ["Messages.TooLong"] = ("El mensaje es demasiado largo (máximo 4000 caracteres).", "The message is too long (at most 4000 characters)."),
+        ["Messages.BadFile"] = ("Solo se admiten imágenes (PNG, JPEG, GIF, WebP) y PDF.", "Only images (PNG, JPEG, GIF, WebP) and PDF files are accepted."),
+        ["Messages.FileTooLarge"] = ("El archivo supera el límite de 10 MB.", "The file exceeds the 10 MB limit."),
+        ["Messages.PatientHasNoPortal"] = ("Este paciente aún no tiene acceso al portal, así que no puede recibir mensajes.", "This patient has no portal access yet, so they cannot receive messages."),
+        ["Email.NewMessage.Subject"] = ("Tienes un mensaje nuevo de tu clínica", "You have a new message from your clinic"),
+        ["Email.NewMessage.Body"] = ("Tu clínica te ha escrito en <strong>MedFlow</strong>. Por tu privacidad, el mensaje no se incluye aquí: inicia sesión en el portal para leerlo.", "Your clinic sent you a message on <strong>MedFlow</strong>. For your privacy the message is not included here: sign in to the portal to read it."),
+        ["Email.NewMessage.Button"] = ("Abrir el portal", "Open the portal"),
         ["Portal.Unavailable"] = ("El acceso al portal no está disponible.", "Portal access is unavailable."),
         ["Portal.RangeMax"] = ("Elija un intervalo de fechas de como máximo 31 días.", "Choose a date range of at most 31 days."),
         ["Portal.NotAvailable"] = ("Ese horario no está disponible para reservar.", "That time is not available for booking."),

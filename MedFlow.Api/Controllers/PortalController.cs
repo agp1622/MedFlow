@@ -29,10 +29,12 @@ public class PortalController : ControllerBase
     private readonly IPaymentGateway _payments;
     private readonly IConfiguration _config;
     private readonly ILogger<PortalController> _logger;
+    private readonly IMessagingService _messages;
 
     public PortalController(IPortalRepository portal, IBookingRepository booking, IWaitlistRepository waitlist, IAttachmentStorage storage, IAuditService audit,
-        BookingConfirmationService confirmation, IPaymentGateway payments, IConfiguration config, ILogger<PortalController> logger)
+        BookingConfirmationService confirmation, IPaymentGateway payments, IConfiguration config, ILogger<PortalController> logger, IMessagingService messages)
     {
+        _messages = messages;
         _confirmation = confirmation;
         _portal = portal;
         _booking = booking;
@@ -123,6 +125,49 @@ public class PortalController : ControllerBase
             _logger.LogError(ex, "Could not start checkout for invoice {InvoiceId}", id);
             return StatusCode(StatusCodes.Status502BadGateway, new { error = "Could not start the payment. Please try again." });
         }
+    }
+
+    // ── Secure messages with the care team ──────────────────────────────────────
+    [HttpGet("messages")]
+    public async Task<IActionResult> Messages()
+    {
+        var patient = await ResolvePatientAsync();
+        if (patient == null) return Unavailable();
+        if (!await AuditViewAsync(patient, AuditItemKind.Message)) return Unavailable();
+        return Ok(await _messages.ListAsync(patient.ClinicId, patient.Id));
+    }
+
+    [HttpGet("messages/unread-count")]
+    public async Task<IActionResult> UnreadMessages()
+    {
+        var patient = await ResolvePatientAsync();
+        if (patient == null) return Unavailable();
+        return Ok(new UnreadMessagesDto(await _messages.UnreadForPatientAsync(patient.ClinicId, patient.Id)));
+    }
+
+    /// <summary>Marks what the care team wrote as read.</summary>
+    [HttpPost("messages/read")]
+    public async Task<IActionResult> MarkMessagesRead()
+    {
+        var patient = await ResolvePatientAsync();
+        if (patient == null) return Unavailable();
+        await _messages.MarkReadAsync(patient.ClinicId, patient.Id, readerIsPatient: true);
+        return NoContent();
+    }
+
+    /// <summary>Sends a message, optionally with one image or PDF. The thread is always the caller's own.</summary>
+    [HttpPost("messages")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("messages")]
+    [RequestSizeLimit(MessagingService.MaxFileBytes + 64 * 1024)]
+    public async Task<IActionResult> SendMessage([FromForm] string? body, IFormFile? file)
+    {
+        var patient = await ResolvePatientAsync();
+        if (patient == null) return Unavailable();
+        if (!await this.AuditAsync(_audit, patient.Id, AuditAction.Change, AuditItemKind.Message)) return Unavailable();
+        var result = await _messages.SendAsync(patient, fromPatient: true, User.GetUserId(), patient.FullName, body, file);
+        if (result.Outcome != SendOutcome.Sent)
+            return BadRequest(new { errors = new[] { this.T(MessagesController.KeyFor(result.Outcome)) } });
+        return Ok(result.Message);
     }
 
     [HttpGet("attachments")]
