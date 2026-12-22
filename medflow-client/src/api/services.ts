@@ -1,6 +1,6 @@
 import api from './client'
 import type {
-  AuthResponse, LoginResult, RegisterResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest, MessageDto, MessageThreadDto, ClinicProfileDto, UpdateClinicProfileRequest,
+  AuthResponse, LoginResult, RegisterResult, TwoFactorVerifyRequest, TwoFactorRecoveryRequest, TwoFactorStatus, TwoFactorSetup, TwoFactorConfirmRequest, RecoveryCodes, LoginRequest, GoogleLoginRequest, RegisterRequest, ImportPatientRow, ImportPreviewDto, ImportResultDto, MessageDto, MessageThreadDto, ClinicProfileDto, UpdateClinicProfileRequest,
   ForgotPasswordRequest, ResetPasswordRequest,
   PagedResult, QueryParams,
   PatientDto, PatientSummaryDto, CreatePatientRequest, UpdatePatientRequest,
@@ -262,6 +262,12 @@ function messageForm(body: string, file?: File | null) {
   f.append('body', body)
   if (file) f.append('file', file)
   return f
+}
+
+export const patientImportApi = {
+  preview: (rows: ImportPatientRow[]) => api.post<ImportPreviewDto>('/patients/import/preview', { rows }).then(r => r.data),
+  run: (rows: ImportPatientRow[], importDuplicateRows: number[]) =>
+    api.post<ImportResultDto>('/patients/import', { rows, importDuplicateRows }).then(r => r.data),
 }
 
 export const messagesApi = {

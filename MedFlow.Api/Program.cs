@@ -219,6 +219,7 @@ builder.Services.AddScoped<MedFlow.Api.Services.BookingConfirmationService>();
 builder.Services.AddScoped<MedFlow.Api.Services.IRefreshTokenService, MedFlow.Api.Services.RefreshTokenService>();
 builder.Services.AddScoped<MedFlow.Api.Services.ISampleDataService, MedFlow.Api.Services.SampleDataService>();
 builder.Services.AddScoped<MedFlow.Api.Services.IMessagingService, MedFlow.Api.Services.MessagingService>();
+builder.Services.AddScoped<MedFlow.Api.Services.IPatientImportService, MedFlow.Api.Services.PatientImportService>();
 builder.Services.AddSingleton<MedFlow.Api.Services.IAttachmentStorage, MedFlow.Api.Services.LocalAttachmentStorage>();
 builder.Services.AddSingleton<MedFlow.Api.Services.BackgroundJobMonitor>();
 builder.Services.AddHealthChecks()
