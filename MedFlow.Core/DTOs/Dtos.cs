@@ -222,6 +222,19 @@ public record DashboardStatsDto(
     IEnumerable<PatientSummaryDto> RecentPatients
 );
 
+// ── Patient import (CSV) ──────────────────────────────────────────────────────
+/// <summary>One CSV row after the client mapped its columns. Everything is text: the server parses and validates it.</summary>
+public record ImportPatientRow(
+    string? FirstName, string? LastName, string? DateOfBirth, string? Gender, string? BloodType,
+    string? Email, string? Phone, string? Address, string? City, string? State, string? ZipCode,
+    string? PrimaryCondition, string? Allergies, string? Notes, string? InsuranceProvider, string? InsurancePolicyNumber);
+public record ImportPatientsRequest(List<ImportPatientRow>? Rows, List<int>? ImportDuplicateRows = null);
+public record ImportDuplicateDto(int PatientId, string FullName, string Reason);
+/// <summary>Status is Ok, Error or Duplicate. Row numbers are 1-based positions in the submitted list.</summary>
+public record ImportRowResultDto(int Row, string Status, List<string> Errors, ImportDuplicateDto? DuplicateOf);
+public record ImportPreviewDto(int Total, int Ok, int Errors, int Duplicates, List<ImportRowResultDto> Rows);
+public record ImportResultDto(int Imported, int SkippedDuplicates, int SkippedErrors, List<ImportRowResultDto> Problems);
+
 // ── Secure messaging ──────────────────────────────────────────────────────────
 public record MessageAttachmentDto(int Id, string FileName, string ContentType, long FileSize);
 public record MessageDto(int Id, bool FromPatient, string SenderName, string Body, DateTime SentAt, DateTime? ReadAt, MessageAttachmentDto? Attachment);

@@ -371,3 +371,14 @@ export interface MessageDto {
 export interface MessageThreadDto {
   patientId: number; patientName: string; lastMessageAt: string; lastMessagePreview: string; lastFromPatient: boolean; unreadCount: number
 }
+
+// ── Patient import (CSV) ──────────────────────────────────────────────────────
+export type ImportPatientRow = Partial<Record<
+  'firstName' | 'lastName' | 'dateOfBirth' | 'gender' | 'bloodType' | 'email' | 'phone' | 'address' | 'city' | 'state' | 'zipCode' |
+  'primaryCondition' | 'allergies' | 'notes' | 'insuranceProvider' | 'insurancePolicyNumber', string>>
+export interface ImportRowResultDto {
+  row: number; status: 'Ok' | 'Error' | 'Duplicate'; errors: string[]
+  duplicateOf?: { patientId: number; fullName: string; reason: 'email' | 'name' | 'file' } | null
+}
+export interface ImportPreviewDto { total: number; ok: number; errors: number; duplicates: number; rows: ImportRowResultDto[] }
+export interface ImportResultDto { imported: number; skippedDuplicates: number; skippedErrors: number; problems: ImportRowResultDto[] }

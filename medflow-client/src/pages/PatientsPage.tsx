@@ -20,6 +20,7 @@ import { Avatar, Badge, SearchInput, PageSpinner, EmptyState, Pagination, Spinne
 import { fmt, bloodTypeDisplay, displayEnum } from '@/utils/format'
 import toast from 'react-hot-toast'
 import { ArrowLeft, Trash2, Plus } from 'lucide-react'
+import { ImportPatientsDialog } from '@/components/patients/ImportPatientsDialog'
 import { ShareToggle } from '@/components/sharing/ShareToggle'
 import { ClinicalPanel } from '@/components/clinical/ClinicalPanel'
 import { LabsPanel } from '@/components/labs/LabsPanel'
@@ -36,6 +37,7 @@ export function PatientsPage() {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [showModal, setShowModal] = useState(false)
+  const [showImport, setShowImport] = useState(false)
   const { data, isLoading } = usePatients({ page, pageSize: 20, search })
   const deletePatient = useDeletePatient()
   const role = useAuthStore(s => s.user?.role)
@@ -50,7 +52,9 @@ export function PatientsPage() {
       <PageHeader title={t('patients.title')} subtitle={t('patients.total', { count: data?.totalCount ?? 0 })}
         action={canWrite ? { label: t('patients.new'), onClick: () => setShowModal(true) } : undefined}>
         <SearchInput value={search} onChange={v => { setSearch(v); setPage(1) }} placeholder={t('patients.search')} />
+        {canWrite && <button type="button" className="btn-secondary" onClick={() => setShowImport(true)}>{t('import.button')}</button>}
       </PageHeader>
+      {showImport && <ImportPatientsDialog onClose={() => setShowImport(false)} />}
 
       {isLoading ? <PageSpinner /> : (
         <div className="flex-1 overflow-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">

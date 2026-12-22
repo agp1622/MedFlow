@@ -95,6 +95,31 @@ public class PatientsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, MapToDto(created, null, null, clinical));
     }
 
+    private const long MaxImportBodyBytes = 5 * 1024 * 1024;
+
+    /// <summary>Checks the mapped CSV rows without saving anything: per-row errors and duplicates of existing patients.</summary>
+    [HttpPost("import/preview")]
+    [HasPermission(Permission.PatientsWrite)]
+    [RequestSizeLimit(MaxImportBodyBytes)]
+    public async Task<IActionResult> ImportPreview([FromBody] ImportPatientsRequest req, [FromServices] MedFlow.Api.Services.IPatientImportService import)
+    {
+        if (!ImportRowsOk(req)) return BadRequest(new { errors = new[] { this.T("Import.Rows", MedFlow.Api.Services.PatientImportService.MaxRows) } });
+        return Ok(await import.PreviewAsync(this.GetScope(), req.Rows!));
+    }
+
+    /// <summary>Creates the valid rows. Duplicates are skipped unless their row number is listed in importDuplicateRows; nothing existing is changed.</summary>
+    [HttpPost("import")]
+    [HasPermission(Permission.PatientsWrite)]
+    [RequestSizeLimit(MaxImportBodyBytes)]
+    public async Task<IActionResult> Import([FromBody] ImportPatientsRequest req, [FromServices] MedFlow.Api.Services.IPatientImportService import)
+    {
+        if (!ImportRowsOk(req)) return BadRequest(new { errors = new[] { this.T("Import.Rows", MedFlow.Api.Services.PatientImportService.MaxRows) } });
+        return Ok(await import.ImportAsync(this.GetScope(), req.Rows!, req.ImportDuplicateRows ?? new List<int>()));
+    }
+
+    private static bool ImportRowsOk(ImportPatientsRequest req) =>
+        req.Rows is { Count: > 0 } && req.Rows.Count <= MedFlow.Api.Services.PatientImportService.MaxRows && req.Rows.All(r => r != null);
+
     [HttpPut("{id:int}")]
     [HasPermission(Permission.PatientsWrite)]
     public async Task<ActionResult<PatientDto>> Update(int id, [FromBody] UpdatePatientRequest req)
