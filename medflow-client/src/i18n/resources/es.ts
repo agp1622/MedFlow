@@ -142,6 +142,30 @@ export const es = {
     portalNote: 'Los mensajes son privados entre tú y tu clínica. En una urgencia llama al número de emergencias de tu zona.',
     open: 'Abrir', hide: 'Ocultar',
   },
+  landing: {
+    documentTitle: 'MedFlow: gestiona tu clínica en un solo lugar',
+    nav: { label: 'Principal', features: 'Funciones', pricing: 'Precios', signIn: 'Iniciar sesión' },
+    hero: {
+      title: 'Gestiona tu clínica en un solo lugar',
+      subtitle: 'Pacientes, citas, recetas, facturación y mensajes seguros, pensado para clínicas pequeñas y médicos independientes.',
+      cta: 'Crea tu cuenta', signIn: 'Iniciar sesión',
+      note: 'Listo en minutos. Los datos de tu clínica son privados para tu clínica.',
+    },
+    features: {
+      title: 'Todo lo que necesita el día a día',
+      patients: { title: 'Historias clínicas', text: 'Antecedentes, alergias, problemas, analíticas y archivos en una sola ficha.' },
+      appointments: { title: 'Citas', text: 'Un calendario con recordatorios, reserva en línea para pacientes y lista de espera para huecos libres.' },
+      prescriptions: { title: 'Recetas', text: 'Emite y controla recetas y descárgalas en PDF.' },
+      billing: { title: 'Facturación', text: 'Facturas, pagos y una vista de lo pendiente o vencido.' },
+      messaging: { title: 'Portal del paciente y mensajes', text: 'Los pacientes consultan su historial y te escriben de forma segura, con archivos adjuntos.' },
+      security: { title: 'Seguridad ante todo', text: 'Roles para tu equipo, verificación en dos pasos, registro de auditoría y datos privados por defecto.' },
+    },
+    pricing: {
+      title: 'Precios',
+      placeholder: 'Estamos definiendo los precios. Crea una cuenta para explorar MedFlow.',
+      plans: {},
+    },
+  },
   clinic: {
     requireTwoFactor: 'Exigir verificación en dos pasos a todo el personal',
     requireTwoFactorHint: 'Quien no la tenga solo podrá abrir la página de Seguridad hasta configurarla. Primero debe activarla en su propia cuenta.',
