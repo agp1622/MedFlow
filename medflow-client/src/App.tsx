@@ -14,6 +14,7 @@ import { PatientsPage, PatientDetailPage } from '@/pages/PatientsPage'
 import { NoteTemplatesPage } from '@/pages/NoteTemplatesPage'
 import { ReportsPage } from '@/pages/ReportsPage'
 import { MessagesPage } from '@/pages/MessagesPage'
+import { LandingPage } from '@/pages/LandingPage'
 import { AppointmentsPage } from '@/pages/AppointmentsPage'
 import { IntakeFormPage, IntakeListPage, IntakeReviewPage } from '@/pages/IntakePages'
 import { AvailabilityPage } from '@/pages/AvailabilityPage'
@@ -26,7 +27,8 @@ const homeFor = (role?: string) => (role === 'Patient' ? '/portal' : '/')
 // Staff area (Owner, Doctor, Nurse, Receptionist): patients are sent to their portal
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user } = useAuthStore()
-  if (!isAuthenticated) return <Navigate to="/login" replace />
+  // Visitors who arrive at the bare address meet the public home page; everything else asks them to sign in
+  if (!isAuthenticated) return <Navigate to={window.location.pathname === '/' ? '/welcome' : '/login'} replace />
   if (user?.role === 'Patient') return <Navigate to="/portal" replace />
   return isStaffRole(user?.role) ? <>{children}</> : <NoClinicAccess />
 }
@@ -66,6 +68,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <Routes>
+      <Route path="/welcome" element={<PublicRoute><LandingPage /></PublicRoute>} />
       <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
       <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />

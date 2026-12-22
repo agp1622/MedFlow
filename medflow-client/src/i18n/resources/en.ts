@@ -146,6 +146,30 @@ export const en: Optional<typeof es> = {
     portalNote: 'Messages are private to you and your clinic. For emergencies call your local emergency number instead.',
     open: 'Open', hide: 'Hide',
   },
+  landing: {
+    documentTitle: 'MedFlow: run your clinic in one place',
+    nav: { label: 'Main', features: 'Features', pricing: 'Pricing', signIn: 'Sign in' },
+    hero: {
+      title: 'Run your clinic in one place',
+      subtitle: 'Patients, appointments, prescriptions, billing and secure messages, built for small clinics and independent doctors.',
+      cta: 'Create your account', signIn: 'Sign in',
+      note: 'Set up in minutes. Your clinic data stays private to your clinic.',
+    },
+    features: {
+      title: 'Everything the day-to-day needs',
+      patients: { title: 'Patient records', text: 'Histories, allergies, problems, labs and attachments in one chart.' },
+      appointments: { title: 'Appointments', text: 'A calendar with reminders, online booking for patients and a waitlist for freed slots.' },
+      prescriptions: { title: 'Prescriptions', text: 'Issue and track prescriptions and print them as PDF.' },
+      billing: { title: 'Billing', text: 'Invoices, payments and a view of what is pending or overdue.' },
+      messaging: { title: 'Patient portal and messages', text: 'Patients see their records and write to you securely, with attachments.' },
+      security: { title: 'Security first', text: 'Roles for your team, two-step verification, audit trail and private-by-default data.' },
+    },
+    pricing: {
+      title: 'Pricing',
+      placeholder: 'Pricing is being finalised. Create an account to explore MedFlow.',
+      plans: {},
+    },
+  },
   clinic: {
     requireTwoFactor: 'Require two-step verification for all staff',
     requireTwoFactorHint: 'Staff without it can only open the Security page until they set it up. You need it on your own account first.',
