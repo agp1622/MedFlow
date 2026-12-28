@@ -130,7 +130,12 @@ export const useCreatePrescription = () => {
   return useMutation({
     mutationFn: (data: CreatePrescriptionRequest) => prescriptionsApi.create(data),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['prescriptions'] }); toast.success(i18n.t('toasts.prescriptionCreated')) },
-    onError: () => toast.error(i18n.t('toasts.prescriptionCreateFailed')),
+    onError: (e: unknown) => {
+      // A safety-warning conflict is shown inside the form, not as an error toast
+      const r = (e as { response?: { status?: number; data?: { code?: string } } }).response
+      if (r?.status === 409 && r.data?.code === 'drug_warnings') return
+      toast.error(i18n.t('toasts.prescriptionCreateFailed'))
+    },
   })
 }
 

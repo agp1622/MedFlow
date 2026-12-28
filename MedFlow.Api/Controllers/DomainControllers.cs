@@ -21,8 +21,19 @@ public class PrescriptionsController : ControllerBase
     private readonly IPrescriptionRepository _rx;
     private readonly IAuditService _audit;
     private readonly IPrescriptionDocumentRenderer _renderer;
-    public PrescriptionsController(IPrescriptionRepository rx, IAuditService audit, IPrescriptionDocumentRenderer renderer)
-    { _rx = rx; _audit = audit; _renderer = renderer; }
+    private readonly MedFlow.Api.Services.IPrescriptionSafetyService _safety;
+    public PrescriptionsController(IPrescriptionRepository rx, IAuditService audit, IPrescriptionDocumentRenderer renderer, MedFlow.Api.Services.IPrescriptionSafetyService safety)
+    { _rx = rx; _audit = audit; _renderer = renderer; _safety = safety; }
+
+    /// <summary>Allergy and interaction check for a drug about to be prescribed. An empty list never means the drug is safe; see isPartial and the coverage note.</summary>
+    [HttpPost("check")]
+    [HasPermission(Permission.PrescriptionsWrite)]
+    public async Task<IActionResult> Check([FromBody] CheckPrescriptionRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.DrugName)) return BadRequest(new { message = this.T("Error.Validation") });
+        var r = await _safety.CheckAsync(this.GetScope(), User.GetUserId(), req.PatientId, req.DrugName);
+        return r == null ? NotFound() : Ok(r);
+    }
 
     /// <summary>Printable PDF. 404 (no body) when missing or not the caller's patient; audited as a View on success.</summary>
     [HttpGet("{id:int}/pdf")]
@@ -55,7 +66,21 @@ public class PrescriptionsController : ControllerBase
     public async Task<ActionResult<PrescriptionDto>> Create([FromBody] CreatePrescriptionRequest req)
     {
         if (ValidateDates(req.IssuedDate, req.ExpiryDate) is { } invalid) return invalid;
-        if (!await this.AuditAsync(_audit, req.PatientId, AuditAction.Change, AuditItemKind.Prescription, null)) return NotFound();
+        var safety = await _safety.CheckAsync(this.GetScope(), User.GetUserId(), req.PatientId, req.DrugName);
+        if (safety == null) return NotFound();
+        string? overrideReason = null;
+        if (safety.HasFindings)
+        {
+            if (!req.OverrideWarnings)
+                return Conflict(new { code = "drug_warnings", message = this.T("Prescription.SafetyWarnings"), safety });
+            if (string.IsNullOrWhiteSpace(req.OverrideReason))
+                return BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]> { ["overrideReason"] = new[] { this.T("Prescription.OverrideReasonRequired") } })
+                { Status = 400, Title = this.T("Error.Validation"), Instance = Request.Path });
+            overrideReason = req.OverrideReason.Trim();
+            if (overrideReason.Length > 500) overrideReason = overrideReason[..500];
+        }
+        if (!await this.AuditAsync(_audit, req.PatientId, AuditAction.Change, AuditItemKind.Prescription, null,
+                overrideReason == null ? null : new[] { "safetyOverride" })) return NotFound();
         var rx = new Prescription
         {
             PatientId = req.PatientId,
@@ -68,7 +93,8 @@ public class PrescriptionsController : ControllerBase
             IssuedDate = req.IssuedDate,
             ExpiryDate = req.ExpiryDate,
             RefillsRemaining = req.RefillsRemaining,
-            Status = PrescriptionStatus.Active
+            Status = PrescriptionStatus.Active,
+            SafetyOverrideReason = overrideReason
         };
         var created = await _rx.AddAsync(rx);
         return CreatedAtAction(nameof(GetByPatient), new { patientId = created.PatientId }, created);

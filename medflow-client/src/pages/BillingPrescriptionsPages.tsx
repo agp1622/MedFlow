@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ParseKeys } from 'i18next'
 import { useForm, Controller } from 'react-hook-form'
@@ -19,7 +19,7 @@ import { PrintPrescriptionButton } from '@/components/prescriptions/PrintPrescri
 import { fmt } from '@/utils/format'
 import { todayISO, addDaysISO } from '@/utils/dates'
 import { Trash2, CheckCircle, FileDown } from 'lucide-react'
-import type { CreatePrescriptionRequest, CreateInvoiceRequest } from '@/types'
+import type { CreatePrescriptionRequest, CreateInvoiceRequest, PrescriptionSafety } from '@/types'
 
 // ── Prescriptions Page ────────────────────────────────────────────────────────
 export function PrescriptionsPage() {
@@ -196,15 +196,36 @@ const rxSchema = z.object({
 type RxForm = z.infer<typeof rxSchema>
 
 function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { register, control, handleSubmit, watch, formState: { errors } } = useForm<RxForm>({
     resolver: zodResolver(rxSchema),
     defaultValues: { patientId: 0, refillsRemaining: 1, issuedDate: todayISO() }
   })
   const create = useCreatePrescription()
+  const [safety, setSafety] = useState<PrescriptionSafety | null>(null)
+  const [reason, setReason] = useState('')
+  const [reasonMissing, setReasonMissing] = useState(false)
+  const en = i18n.language.startsWith('en')
 
+  // Warnings belong to one patient and one drug: changing either starts over
+  const drugName = watch('drugName'); const patientId = watch('patientId')
+  useEffect(() => { setSafety(null); setReason(''); setReasonMissing(false) }, [drugName, patientId])
+
+  const submit = (data: RxForm, override: boolean) => {
+    const body = { ...data, ...(override ? { overrideWarnings: true, overrideReason: reason.trim() } : {}) } as unknown as CreatePrescriptionRequest
+    create.mutate(body, {
+      onSuccess: onClose,
+      onError: (e) => {
+        const r = (e as { response?: { status?: number; data?: { code?: string; safety?: PrescriptionSafety } } }).response
+        if (r?.status === 409 && r.data?.code === 'drug_warnings' && r.data.safety) setSafety(r.data.safety)
+      },
+    })
+  }
   const onSubmit = (data: RxForm) => {
-    create.mutate(data as unknown as CreatePrescriptionRequest, { onSuccess: onClose })
+    if (safety) {
+      if (!reason.trim()) { setReasonMissing(true); return }
+      submit(data, true)
+    } else submit(data, false)
   }
 
   return (
@@ -254,10 +275,30 @@ function NewPrescriptionModal({ onClose }: { onClose: () => void }) {
           <label className="label">{t('prescriptions.form.instructions')}</label>
           <textarea className="input resize-none" rows={2} placeholder={t('prescriptions.form.instructionsPlaceholder')} {...register('instructions')} />
         </div>
+        {safety && (
+          <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 space-y-2">
+            <p className="font-medium text-sm">{t('prescriptions.safety.title')}</p>
+            <ul className="space-y-1 text-sm">
+              {safety.findings.map((f, i) => (
+                <li key={i}>
+                  <span className="font-medium">{t(`prescriptions.safety.kind.${f.kind}` as ParseKeys)} · {t(`prescriptions.safety.severity.${f.severity}` as ParseKeys)}</span>
+                  {' '}({f.with}): {en ? f.messageEn : f.messageEs}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{en ? safety.coverageNoteEn : safety.coverageNoteEs}</p>
+            <div>
+              <label className="label" htmlFor="rx-override-reason">{t('prescriptions.safety.reason')}</label>
+              <textarea id="rx-override-reason" className="input resize-none" rows={2} maxLength={500} value={reason}
+                onChange={e => { setReason(e.target.value); setReasonMissing(false) }} />
+              {reasonMissing && <p className="text-red-500 text-xs mt-1">{t('prescriptions.safety.reasonRequired')}</p>}
+            </div>
+          </div>
+        )}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
           <button type="submit" className="btn-primary" disabled={create.isPending} aria-busy={create.isPending}>
-            {create.isPending ? <Spinner className="w-4 h-4" /> : t('prescriptions.form.create')}
+            {create.isPending ? <Spinner className="w-4 h-4" /> : safety ? t('prescriptions.safety.prescribeAnyway') : t('prescriptions.form.create')}
           </button>
         </div>
       </form>

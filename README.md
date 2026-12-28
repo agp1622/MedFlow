@@ -244,6 +244,9 @@ Access-control tests: `dotnet test MedFlow.Api.Tests`.
 
 ---
 
+### Drug allergy and interaction warnings
+Saving a prescription checks the drug against the patient's allergies and current medication (the prescriber's own lists, the patient's allergy note and active prescriptions). Findings block the save with a 409 until the prescriber confirms with a reason, which is stored on the prescription. The data comes from a small **built-in partial list** (`BuiltInDrugKnowledge`), so a clean result never means "no interactions"; the API and the form say so. To use a licensed source, implement `IDrugKnowledge` and register it in `Program.cs` instead. See `specs/071-drug-interactions`.
+
 ## Azure Deployment
 
 ### 1. Provision Infrastructure
