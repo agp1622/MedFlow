@@ -49,6 +49,8 @@ public class Prescription : BaseEntity, IClinicScoped
     public DateOnly ExpiryDate { get; set; }
     public int RefillsRemaining { get; set; }
     public PrescriptionStatus Status { get; set; } = PrescriptionStatus.Active;
+    /// <summary>Why the prescriber issued this despite safety warnings; null when there were none.</summary>
+    public string? SafetyOverrideReason { get; set; }
 }
 
 public class Invoice : BaseEntity, IClinicScoped

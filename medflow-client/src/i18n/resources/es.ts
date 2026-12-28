@@ -653,6 +653,14 @@ export const es = {
     emptyHint: 'Cree su primera receta',
     print: 'Imprimir receta',
     confirmDelete: '¿Eliminar la receta?',
+    safety: {
+      title: 'Advertencias de seguridad para esta receta',
+      kind: { Allergy: 'Alergia', Interaction: 'Interacción', Duplicate: 'Duplicado' },
+      severity: { Moderate: 'Moderada', Major: 'Grave', Contraindicated: 'Contraindicada' },
+      reason: 'Motivo para recetar a pesar de las advertencias (obligatorio)',
+      reasonRequired: 'Indique un motivo para continuar',
+      prescribeAnyway: 'Recetar de todos modos',
+    },
     form: {
       drug: 'Medicamento',
       drugPlaceholder: 'p. ej. Lisinopril',

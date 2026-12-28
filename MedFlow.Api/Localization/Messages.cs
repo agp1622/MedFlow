@@ -149,6 +149,8 @@ public static class Messages
         ["Appointment.PastDate"] = ("La cita no puede programarse en el pasado.", "An appointment cannot be scheduled in the past."),
         ["Appointment.InvalidTransition"] = ("No se puede cambiar una cita de {0} a {1}.", "An appointment cannot change from {0} to {1}."),
         ["Prescription.IssuedInFuture"] = ("La fecha de emisión no puede estar en el futuro.", "The issue date cannot be in the future."),
+        ["Prescription.SafetyWarnings"] = ("Se encontraron advertencias de seguridad para este medicamento. Revíselas y, si desea continuar, indique el motivo.", "Safety warnings were found for this drug. Review them and, to continue, give a reason."),
+        ["Prescription.OverrideReasonRequired"] = ("Indique el motivo para recetar a pesar de las advertencias.", "Give a reason for prescribing despite the warnings."),
         ["Prescription.ExpiryBeforeIssued"] = ("La fecha de vencimiento debe ser posterior a la fecha de emisión.", "The expiry date must be after the issue date."),
         ["Invoice.AmountInvalid"] = ("El importe debe estar entre 0,01 y 1.000.000,00, con un máximo de dos decimales.", "The amount must be between 0.01 and 1,000,000.00 with at most two decimals."),
         ["Invoice.DueDatePast"] = ("La fecha de vencimiento no puede estar en el pasado.", "The due date cannot be in the past."),

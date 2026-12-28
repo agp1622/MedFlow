@@ -650,6 +650,14 @@ export const en: Optional<typeof es> = {
     emptyHint: 'Create your first prescription',
     print: 'Print prescription',
     confirmDelete: 'Delete prescription?',
+    safety: {
+      title: 'Safety warnings for this prescription',
+      kind: { Allergy: 'Allergy', Interaction: 'Interaction', Duplicate: 'Duplicate' },
+      severity: { Moderate: 'Moderate', Major: 'Major', Contraindicated: 'Contraindicated' },
+      reason: 'Reason for prescribing despite the warnings (required)',
+      reasonRequired: 'Give a reason to continue',
+      prescribeAnyway: 'Prescribe anyway',
+    },
     form: {
       drug: 'Drug name',
       drugPlaceholder: 'e.g. Lisinopril',

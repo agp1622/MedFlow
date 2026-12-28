@@ -220,6 +220,9 @@ builder.Services.AddScoped<MedFlow.Api.Services.IRefreshTokenService, MedFlow.Ap
 builder.Services.AddScoped<MedFlow.Api.Services.ISampleDataService, MedFlow.Api.Services.SampleDataService>();
 builder.Services.AddScoped<MedFlow.Api.Services.IMessagingService, MedFlow.Api.Services.MessagingService>();
 builder.Services.AddScoped<MedFlow.Api.Services.IPatientImportService, MedFlow.Api.Services.PatientImportService>();
+// Drug knowledge is swappable: register a licensed IDrugKnowledge (RxNorm, a commercial API) here instead of the partial built-in list.
+builder.Services.AddSingleton<MedFlow.Core.Interfaces.IDrugKnowledge, MedFlow.Infrastructure.Clinical.BuiltInDrugKnowledge>();
+builder.Services.AddScoped<MedFlow.Api.Services.IPrescriptionSafetyService, MedFlow.Api.Services.PrescriptionSafetyService>();
 builder.Services.AddSingleton<MedFlow.Api.Services.IAttachmentStorage, MedFlow.Api.Services.LocalAttachmentStorage>();
 builder.Services.AddSingleton<MedFlow.Api.Services.BackgroundJobMonitor>();
 builder.Services.AddHealthChecks()

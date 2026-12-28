@@ -52,7 +52,9 @@ public class PrescriptionDateTests : IClassFixture<TestApiFactory>
     {
         var (token, pid) = await SetupAsync("ok");
         Assert.Equal(HttpStatusCode.Created, (await _f.ClientFor(token).PostAsJsonAsync("/api/prescriptions", Body(pid, Day(0), Day(30)))).StatusCode);
-        Assert.Equal(HttpStatusCode.Created, (await _f.ClientFor(token).PostAsJsonAsync("/api/prescriptions", Body(pid, Day(-10), Day(20)))).StatusCode);
+        // a second, different drug for the same patient (the same drug twice is flagged as a duplicate)
+        var other = new { patientId = pid, drugName = "Paracetamol", dosage = "500mg", frequency = "3x daily", issuedDate = Day(-10), expiryDate = Day(20), refillsRemaining = 1 };
+        Assert.Equal(HttpStatusCode.Created, (await _f.ClientFor(token).PostAsJsonAsync("/api/prescriptions", other)).StatusCode);
     }
 
     [Fact]

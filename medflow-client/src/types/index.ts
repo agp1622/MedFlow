@@ -141,6 +141,14 @@ export interface PrescriptionDto {
 export interface CreatePrescriptionRequest {
   patientId: number; drugName: string; dosage: string; frequency: string
   instructions?: string; issuedDate: string; expiryDate: string; refillsRemaining: number
+  overrideWarnings?: boolean; overrideReason?: string
+}
+export interface DrugFinding {
+  kind: 'Allergy' | 'Interaction' | 'Duplicate'; severity: 'Moderate' | 'Major' | 'Contraindicated'
+  drug: string; with: string; messageEs: string; messageEn: string
+}
+export interface PrescriptionSafety {
+  source: string; isPartial: boolean; coverageNoteEs: string; coverageNoteEn: string; findings: DrugFinding[]
 }
 export interface UpdatePrescriptionRequest {
   drugName: string; dosage: string; frequency: string

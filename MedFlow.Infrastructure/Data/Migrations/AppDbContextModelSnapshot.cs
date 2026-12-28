@@ -1436,6 +1436,9 @@ namespace MedFlow.Infrastructure.Data.Migrations
                     b.Property<int>("RefillsRemaining")
                         .HasColumnType("int");
 
+                    b.Property<string>("SafetyOverrideReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");

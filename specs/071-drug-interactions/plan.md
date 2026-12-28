@@ -1,0 +1,2 @@
+# Plan
+`IDrugKnowledge` (Core) with `BuiltInDrugKnowledge` (Infrastructure, singleton); `PrescriptionSafetyService` (Api) gathers allergies and current drugs for the clinic and prescriber; `PrescriptionsController` gets `check` and the 409/override flow; `Prescription.SafetyOverrideReason` (migration `AddPrescriptionSafetyOverride`). Client: warning panel with required reason and "Prescribe anyway" in the new-prescription form, es/en strings.

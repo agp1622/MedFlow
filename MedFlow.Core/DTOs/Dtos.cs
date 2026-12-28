@@ -124,8 +124,12 @@ public record PrescriptionDocumentData(
 public record CreatePrescriptionRequest(
     int PatientId, string DrugName, string Dosage, string Frequency,
     string? Instructions, DateOnly IssuedDate, DateOnly ExpiryDate,
-    int RefillsRemaining
+    int RefillsRemaining,
+    // Set when the prescriber has seen the safety warnings and still wants to issue it; the reason is required and stored.
+    bool OverrideWarnings = false, string? OverrideReason = null
 );
+
+public record CheckPrescriptionRequest(int PatientId, string DrugName);
 
 public record UpdatePrescriptionRequest(
     string DrugName, string Dosage, string Frequency,
